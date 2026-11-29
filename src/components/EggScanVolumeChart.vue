@@ -215,7 +215,7 @@ const currentPeakLabel = computed(() => currentPeak.value.label)
 const gradeFilterLabel = computed(() => {
   if (selectedGrade.value === 'GRADE_A') return 'Grade A (Mutu I)'
   if (selectedGrade.value === 'GRADE_B') return 'Grade B (Mutu II)'
-  if (selectedGrade.value === 'REJECT') return 'Reject (Cacat/Afkir)'
+  if (selectedGrade.value === 'REJECT') return 'Grade C / Reject (Afkir)'
   return 'Semua Kategori Mutu'
 })
 
@@ -289,7 +289,7 @@ const updateChart = () => {
     })
 
     chartDatasets.push({
-      label: 'Grade A (Super)',
+      label: 'Grade A (Mutu I)',
       data: dataConf.gradeA,
       borderColor: '#10b981',
       backgroundColor: 'transparent',
@@ -302,7 +302,7 @@ const updateChart = () => {
     })
 
     chartDatasets.push({
-      label: 'Grade B (Standar)',
+      label: 'Grade B (Mutu II)',
       data: dataConf.gradeB,
       borderColor: '#3b82f6',
       backgroundColor: 'transparent',
@@ -315,7 +315,7 @@ const updateChart = () => {
     })
 
     chartDatasets.push({
-      label: 'Reject (Cacat)',
+      label: 'Grade C (Reject)',
       data: dataConf.reject,
       borderColor: '#ef4444',
       backgroundColor: 'transparent',
@@ -357,7 +357,7 @@ const updateChart = () => {
     })
   } else if (selectedGrade.value === 'REJECT') {
     chartDatasets.push({
-      label: 'Reject (Mutu III / Cacat)',
+      label: 'Grade C (Reject / Cacat)',
       data: dataConf.reject,
       borderColor: '#ef4444',
       backgroundColor: gradR,

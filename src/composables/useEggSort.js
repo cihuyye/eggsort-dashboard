@@ -457,6 +457,7 @@ export function useEggSort() {
     } catch (err) {
       console.error('[EggApi Error]:', err)
       triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_flask.py'}`)
+      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_flask.py'}`)
       throw err
     } finally {
       apiLoading.value = false

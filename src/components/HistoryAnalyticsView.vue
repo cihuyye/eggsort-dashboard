@@ -60,8 +60,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE A</span>
-            <span class="kpi-sub-label">(SUPER)</span>
+            <span class="kpi-title-text">GRADE A (MUTU I SNI)</span>
+            <span class="kpi-sub-label">(PRIMA)</span>
           </div>
           <span class="badge-optimal">OPTIMAL</span>
         </div>
@@ -78,8 +78,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE B</span>
-            <span class="kpi-sub-label">(STANDAR)</span>
+            <span class="kpi-title-text">GRADE B (MUTU II SNI)</span>
+            <span class="kpi-sub-label">(KOMERSIAL)</span>
           </div>
           <span class="badge-konsumsi">KONSUMSI</span>
         </div>
@@ -95,7 +95,7 @@
       <!-- Card 4: Rasio Reject / Afkir -->
       <div class="kpi-box">
         <div class="kpi-box-header">
-          <span class="kpi-title-text">RASIO REJECT / AFKIR</span>
+          <span class="kpi-title-text">GRADE C (REJECT / AFKIR)</span>
           <span class="badge-reject">EJECT ACTUATED</span>
         </div>
         <div class="kpi-box-body">

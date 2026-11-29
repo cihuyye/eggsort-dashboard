@@ -236,9 +236,9 @@ const shellText = computed(() => props.eggData?.grade === 'REJECT' ? 'Terdeteksi
 
 const sniActions = computed(() => {
   const g = gradeClass.value
-  if (g === 'a') return ['Kemasan Ritel Resmi', 'Simpan ≤ 30°C', 'Konsumsi Langsung', 'Label SNI']
-  if (g === 'b') return ['Industri Pangan', 'Sanitasi Kering', 'Distribusi Cepat', 'Noda ≤ 1/32']
-  return ['Karantina Afkir', 'Tidak Edar', 'Risiko Patogen', 'Pemusnahan']
+  if (g === 'a') return ['Grade A (Mutu I)', 'Kemasan Aman (Pasal 8)', 'Label 9 Item (Pasal 9)', 'Simpan ≤30°C / RH ≤90%']
+  if (g === 'b') return ['Grade B (Mutu II)', 'Sanitasi Kering', 'Noda ≤ 1/32', 'SI Normal 72-76%']
+  return ['Grade C (Reject)', 'Mutu III SNI / Afkir', 'Risiko Patogen', 'Pisahkan dari Grade A/B']
 })
 
 // Gemini AI Recommendation
@@ -292,11 +292,11 @@ Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) kondisi cangkang 
     // Fallback recommendation based on grade
     const g = gradeClass.value
     if (g === 'a') {
-      geminiRecommendation.value = 'Telur berkualitas prima dengan kesegaran optimal. Simpan pada suhu ≤30°C untuk mempertahankan mutu. Cocok untuk kemasan ritel resmi dan konsumsi langsung.'
+      geminiRecommendation.value = 'Telur masuk Grade A (Mutu I SNI 3926:2023) dengan kerabang utuh bersih dan Shape Index Normal (72–76%). Simpan pada suhu ruang maks 30°C dan kelembaban maks 90% (Pasal 10), lalu kemas berlabel lengkap (Pasal 8–9).'
     } else if (g === 'b') {
-      geminiRecommendation.value = 'Telur masih layak konsumsi dengan catatan toleransi minor. Prioritaskan sanitasi kering dan distribusi cepat. Sesuai untuk industri pangan olahan.'
+      geminiRecommendation.value = 'Telur masuk Grade B (Mutu II SNI 3926:2023) dengan kerabang utuh, bentuk Normal (72–76%), dan sedikit noda maks 1/32 tanpa kotoran. Lakukan sanitasi kering dan simpan pada suhu ruang maks 30°C.'
     } else {
-      geminiRecommendation.value = 'Telur tidak memenuhi standar SNI. Karantina segera dan tidak boleh diedarkan untuk konsumsi. Risiko kontaminasi patogen tinggi.'
+      geminiRecommendation.value = 'Telur masuk Grade C (Reject) karena kerabang retak, noda melebihi batas Mutu II, atau bentuk abnormal (Mutu III SNI). Pisahkan dari jalur konsumsi utama karena risiko cemaran Salmonella spp.'
     }
   } finally {
     isLoadingGemini.value = false
