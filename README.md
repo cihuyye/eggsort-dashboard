@@ -9,7 +9,7 @@
 
 Dashboard ini dirancang khusus untuk memonitor lini konveyor sortir telur ayam konsumsi industri secara *real-time*:
 
-* **Live Inspection Stream**: Menampilkan citra inspeksi multi-sudut (ESP32-CAM stream atau simulasi berkas multi-sudut 360°).
+* **Live Inspection Stream**: Menampilkan citra inspeksi (ESP32-CAM stream atau simulasi berkas citra).
 * **Klasifikasi Mutu Otomatis (SNI 3926:2023)**:
   - **Mutu I (Grade A / Prima)** $\rightarrow$ Baki Kemasan Ritel Berlabel
   - **Mutu II (Grade B / Standar)** $\rightarrow$ Wadah Industri Olahan Pangan

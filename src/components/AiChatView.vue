@@ -254,7 +254,7 @@
               </div>
               <div class="tech-spec-row">
                 <span class="spec-label">Computer Vision</span>
-                <span class="spec-value">YOLOv8-seg (Inspeksi Cangkang 360°) + OpenCV (Dimensi & ESI)</span>
+                <span class="spec-value">YOLOv8-seg (Inspeksi Cangkang) + OpenCV (Dimensi & ESI)</span>
               </div>
             </div>
           </div>
@@ -600,7 +600,7 @@ const buildInspectionContextPayload = () => {
   const isDirt = (egg.yoloDefectClass === 'dirt') || (egg.shellIntegrity || '').toLowerCase().includes('kotor')
 
   return {
-    summary_360: {
+    inspection_summary: {
       dominant_defect: egg.yoloDefectClass || 'good',
       confidence: ((egg.confidence || 98) / 100),
       has_crack: isCrack,

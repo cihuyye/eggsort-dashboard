@@ -296,7 +296,7 @@ export function useEggSort() {
 
     try {
       const res = await eggApiService.predictEgg(files)
-      const summary = res.summary_360 || {}
+      const summary = res.inspection_summary || {}
       const geo = res.opencv_geometry_inspection || {}
       const decision = res.final_grading_decision || {}
       const angles = res.angles || []

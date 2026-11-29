@@ -44,7 +44,7 @@ export const eggApiService = {
     }
   },
 
-  // Prediksi citra telur (bisa 1 file atau multi-sudut 360 derajat)
+  // Prediksi citra telur (bisa 1 atau beberapa file citra)
   async predictEgg(files) {
     const formData = new FormData()
 

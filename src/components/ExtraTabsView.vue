@@ -141,7 +141,7 @@
             <tbody>
               <!-- Group 1: Kerabang -->
               <tr class="group-header-row">
-                <td colspan="5"><strong>1. KONDISI KERABANG (SHELL)</strong> — Diinspeksi oleh Kamera AI Multi-Sudut &amp; YOLOv8-seg</td>
+                <td colspan="5"><strong>1. KONDISI KERABANG (SHELL)</strong> — Diinspeksi oleh Kamera AI &amp; YOLOv8-seg</td>
               </tr>
               <tr>
                 <td><strong>a. Bentuk (Shape Index)</strong></td>
@@ -443,8 +443,8 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Model YOLOv8-seg Multi-Angle</strong></td>
-                <td>Integritas cangkang 360° (good, dirt, cracked)</td>
+                <td><strong>Model YOLOv8-seg</strong></td>
+                <td>Integritas cangkang (good, dirt, cracked)</td>
                 <td>Pasal 5 Tabel 1 Poin 1.d (Keutuhan) &amp; 1.e (Kebersihan)</td>
                 <td>
                   <span class="text-green font-bold">Good</span> ➔ Mutu I;
