@@ -16,11 +16,11 @@
         </span>
       </div>
 
-      <!-- ESP32-CAM Stream Status Pill -->
+      <!-- Machine Mode Status Pill -->
       <div class="status-pill" :class="{ 'status-offline': !isAutoMode }">
         <span class="status-indicator"></span>
         <span class="status-text">
-          {{ isAutoMode ? `ESP32-CAM ONLINE // ${fps} FPS` : 'ESP32-CAM SIAGA // MESIN STOP' }}
+          {{ isAutoMode ? 'MODE OTOMATIS AKTIF' : 'MODE MANUAL // SIAGA' }}
         </span>
       </div>
     </div>
@@ -37,11 +37,11 @@ defineProps({
   },
   fps: {
     type: [Number, String],
-    default: 29.8
+    default: 0
   },
   isAutoMode: {
     type: Boolean,
-    default: true
+    default: false
   },
   scanLogs: {
     type: Array,

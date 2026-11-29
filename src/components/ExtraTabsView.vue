@@ -178,103 +178,6 @@
                 <td>Boleh banyak noda (maks. 1/16 luas)</td>
                 <td><span class="text-tag-reject">Kotoran feses pekat &gt; 1/16 luas</span></td>
               </tr>
-
-              <!-- Group 2: Kantung Udara -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>2. KONDISI KANTUNG UDARA (AIR CELL)</strong> — Diinspeksi Peneropongan (Candling)</td>
-              </tr>
-              <tr>
-                <td><strong>a. Kedalaman</strong></td>
-                <td>&lt; 0,5 cm (Sangat segar)</td>
-                <td>0,5 cm – 0,9 cm (Segar menengah)</td>
-                <td>&gt; 0,9 cm (Simpan lama)</td>
-                <td><span class="text-tag-reject">Kantung rusak / &gt; 1,2 cm (Busuk)</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Kebebasan Bergerak</strong></td>
-                <td>Tetap di tempat (Stabil)</td>
-                <td>Boleh bebas bergerak</td>
-                <td>Boleh bebas &amp; bergelembung</td>
-                <td><span class="text-tag-reject">Gelembung pecah mencemari putih telur</span></td>
-              </tr>
-
-              <!-- Group 3: Putih Telur -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>3. KONDISI PUTIH TELUR (ALBUMIN)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Kebersihan</strong></td>
-                <td>Bebas benda asing</td>
-                <td>Bebas benda asing</td>
-                <td>Boleh sedikit ada benda asing</td>
-                <td><span class="text-tag-reject">Cemaran jamur, ulat, kotoran dalam</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Kekentalan</strong></td>
-                <td>Kental (Firm)</td>
-                <td>Boleh sedikit encer</td>
-                <td>Boleh encer (kuning belum campur)</td>
-                <td><span class="text-tag-reject">Encer berair total (Watery rot)</span></td>
-              </tr>
-              <tr>
-                <td><strong>c. Indeks Putih Telur</strong></td>
-                <td>0,134 – 0,175</td>
-                <td>0,092 – 0,133</td>
-                <td>0,050 – 0,091</td>
-                <td><span class="text-tag-reject">&lt; 0,050 (Struktur rusak)</span></td>
-              </tr>
-
-              <!-- Group 4: Kuning Telur -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>4. KONDISI KUNING TELUR (YOLK)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Bentuk</strong></td>
-                <td>Bulat sempurna</td>
-                <td>Bulat</td>
-                <td>Boleh agak pipih / oval</td>
-                <td><span class="text-tag-reject">Membran vitelin robek / pecah</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Posisi</strong></td>
-                <td>Tepat di tengah</td>
-                <td>Sedikit bergeser dari tengah</td>
-                <td>Boleh agak kepinggiran</td>
-                <td><span class="text-tag-reject">Melekat di kerabang (Stuck yolk)</span></td>
-              </tr>
-              <tr>
-                <td><strong>c. Penampakan Batas</strong></td>
-                <td>Tidak jelas (Tertutup albumin kental)</td>
-                <td>Agak jelas</td>
-                <td>Jelas terlihat</td>
-                <td><span class="text-tag-reject">Bercak embrionik / batas hitam</span></td>
-              </tr>
-              <tr>
-                <td><strong>d. Kebersihan</strong></td>
-                <td>Bersih</td>
-                <td>Bersih</td>
-                <td>Bersih</td>
-                <td><span class="text-tag-reject">Bercak darah (blood spot) &gt; 2 mm</span></td>
-              </tr>
-              <tr>
-                <td><strong>e. Indeks Kuning Telur</strong></td>
-                <td>0,458 – 0,521</td>
-                <td>0,394 – 0,457</td>
-                <td>0,330 – 0,393</td>
-                <td><span class="text-tag-reject">&lt; 0,330 (Degradasi parah)</span></td>
-              </tr>
-
-              <!-- Group 5: Bau -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>5. BAU (ODOR)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Aroma</strong></td>
-                <td>Khas telur segar</td>
-                <td>Khas telur segar</td>
-                <td>Khas telur segar</td>
-                <td><span class="text-tag-reject">Bau busuk, amonia, asam abnormal</span></td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -423,7 +326,7 @@
               <li>
                 <strong>Penyimpanan Dingin (Cold Storage):</strong> Suhu <strong>4°C – 7°C</strong> dengan RH <strong>70% – 80%</strong> untuk mempertahankan kesegaran hingga 30 hari.
               </li>
-              <li>Hindari paparan sinar matahari langsung dan simpan dengan posisi tumpul di atas (kantung udara berada di atas).</li>
+              <li>Hindari paparan sinar matahari langsung dan simpan dengan posisi bagian tumpul di atas.</li>
             </ul>
           </div>
         </div>
@@ -470,11 +373,11 @@
                 </td>
               </tr>
               <tr>
-                <td><strong>Candling Vision Simulator</strong></td>
-                <td>Kedalaman kantung udara (cm) &amp; rasio bercak gelap</td>
-                <td>Pasal 5 Tabel 1 Poin 2 (Kantung Udara) &amp; Poin 3-4 (Isi Telur)</td>
+                <td><strong>Inspeksi Kamera Eksternal</strong></td>
+                <td>Analisis cangkang luar: bentuk, kebersihan, keutuhan, warna</td>
+                <td>Pasal 5 Tabel 1 Poin 1 (Kondisi Kerabang)</td>
                 <td>
-                  &lt; 0,5 cm ➔ Mutu I; 0,5 – 0,9 cm ➔ Mutu II; &gt; 0,9 cm atau dark spot &gt; 3% ➔ REJECT
+                  Utuh &amp; bersih ➔ Mutu I/II/III; Retak/bocor/kotor parah ➔ REJECT
                 </td>
               </tr>
               <tr>
@@ -499,13 +402,13 @@ import SimulatorView from './SimulatorView.vue'
 
 const props = defineProps({
   activeTab: { type: String, required: true },
-  gradeAPercent: { type: String, default: '76.0' },
-  gradeBPercent: { type: String, default: '17.3' },
-  rejectPercent: { type: String, default: '6.7' },
-  gradeACount: { type: Number, default: 1085 },
-  gradeBCount: { type: Number, default: 247 },
-  rejectCount: { type: Number, default: 96 },
-  speedPerMin: { type: Number, default: 45 },
+  gradeAPercent: { type: String, default: '0.0' },
+  gradeBPercent: { type: String, default: '0.0' },
+  rejectPercent: { type: String, default: '0.0' },
+  gradeACount: { type: Number, default: 0 },
+  gradeBCount: { type: Number, default: 0 },
+  rejectCount: { type: Number, default: 0 },
+  speedPerMin: { type: Number, default: 0 },
   exportCSV: { type: Function, required: true },
   triggerToast: { type: Function, required: true }
 })

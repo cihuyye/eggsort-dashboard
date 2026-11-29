@@ -140,8 +140,8 @@
 
           <!-- Empty State if no logs -->
           <tr v-if="displayLogs.length === 0">
-            <td colspan="8" class="empty-state">
-              Tidak ada data telur untuk kategori yang dipilih.
+            <td colspan="9" class="empty-state">
+              Belum ada data pemindaian telur valid pada sesi ini.
             </td>
           </tr>
         </tbody>
@@ -152,10 +152,10 @@
     <div class="log-footer">
       <div class="footer-left">
         <span class="mqtt-dot"></span>
-        <span>Buffer Queue: 0 Pending (Sinkronisasi MQTT Broker Aktif di {{ mqttFreq }}Hz)</span>
+        <span>Log Sesi Real-Time (Hanya mencatat objek telur ayam valid)</span>
       </div>
       <div class="footer-right">
-        Menampilkan {{ displayLogs.length }} dari {{ totalScanned.toLocaleString() }} record tersimpan di SQLite Edge DB
+        Menampilkan {{ displayLogs.length }} dari {{ totalScanned.toLocaleString() }} record sesi ini
       </div>
     </div>
 
@@ -189,11 +189,11 @@ const props = defineProps({
   },
   totalScanned: {
     type: Number,
-    default: 1428
+    default: 0
   },
   mqttFreq: {
     type: Number,
-    default: 108
+    default: 0
   },
   exportCSV: {
     type: Function,

@@ -100,10 +100,10 @@ const displayGradeTitle = computed(() => {
 const displayGradeCaption = computed(() => {
   const g = String(props.currentEgg?.grade || '').toUpperCase()
   if (g.includes('A') || g.includes('MUTU I')) {
-    return 'Kerabang Utuh & Bersih, Bentuk Normal (SI 72-76%), Kantung Udara < 0.5 cm'
+    return 'Kerabang Utuh & Bersih, Bentuk Normal (SI 72-76%)'
   }
   if (g.includes('B') || g.includes('MUTU II')) {
-    return 'Kerabang Utuh, Toleransi Noda ≤ 1/32 Luas Permukaan, Kantung Udara 0.5 - 0.9 cm'
+    return 'Kerabang Utuh, Toleransi Noda ≤ 1/32 Luas Permukaan atau Bentuk Abnormal'
   }
   return 'Kerabang Tidak Utuh (Retak/Cracked) / Melanggar Persyaratan Fisik Tabel 1 SNI'
 })

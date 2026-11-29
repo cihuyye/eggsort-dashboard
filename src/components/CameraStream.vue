@@ -7,18 +7,25 @@
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
           <circle cx="12" cy="13" r="4" />
         </svg>
-        <span class="camera-card-title">Live Camera Feed — ESP32-CAM Stream</span>
+        <span class="camera-card-title">Monitoring Camera Feed — ESP32-CAM</span>
       </div>
 
       <!-- Telemetry Tags -->
       <div class="telemetry-tags">
-        <span class="tag-online">ONLINE (1080p @ {{ fps }} FPS)</span>
+        <span class="tag-online">{{ isRealStreamOn ? 'MODE: AUTO-CAPTURE' : 'CAM: STANDBY' }}</span>
         <span :class="apiOnline ? 'tag-api-online' : 'tag-api-offline'">
           API: {{ apiOnline ? 'ONLINE (Port 8000)' : 'OFFLINE' }}
         </span>
+        <span
+          class="tag-metric"
+          :class="{ 'tag-metric-highlight': sorterCycleStatus === 'READY_TO_CAPTURE' || sorterCycleStatus === 'PROCESSING' }"
+          title="Status State Machine Konveyor & Firebase /sorter/status"
+        >
+          SIKLUS: {{ sorterCycleStatus }}
+        </span>
         <!-- Status ESP32-CAM Stream -->
         <span v-if="isRealStreamOn" class="tag-esp32-live">
-          <span class="tag-live-dot"></span>ESP32-CAM ONLINE // {{ fps }} FPS
+          <span class="tag-live-dot"></span>ESP32-CAM ONLINE (Auto)
         </span>
         <span v-else-if="streamConnecting" class="tag-esp32-connecting">
           ESP32-CAM CONNECTING…
@@ -26,9 +33,9 @@
         <span v-else class="tag-esp32-offline">
           ESP32-CAM OFFLINE
         </span>
-        <span class="tag-metric">Lat: {{ latency }}ms</span>
+        <span class="tag-metric">Lat: {{ latency ? latency + 'ms' : '-' }}</span>
         <span class="tag-metric" :class="{ 'tag-metric-highlight': isEspLedOn }">
-          LED: {{ (isRealStreamOn ? isEspLedOn : isLedOn) ? 'ON' : 'OFF' }}
+          LED: {{ isRealStreamOn ? (isEspLedOn ? 'ON' : 'OFF') : 'OFF' }}
         </span>
       </div>
     </div>
@@ -36,7 +43,7 @@
     <!-- Main Camera Content Layout: Left Viewport (4:3) & Right Control Panel -->
     <div class="camera-body-grid">
       <!-- Left: Real Camera Viewport (Aspek Rasio Rill 4:3) -->
-      <div class="viewport-wrapper" :class="{ 'snapshot-flash': isSnapshotting }">
+      <div class="viewport-wrapper">
         <!-- Conveyor Roller Background Simulation -->
         <div class="conveyor-rollers">
           <div class="roller r1"></div>
@@ -65,68 +72,65 @@
           <span>⚠️ Frame Drop / Terputus — Menyambung ulang ke {{ currentEsp32Url }}…</span>
         </div>
 
-        <!-- Egg Target Visualizer (tampil jika real stream tidak aktif ATAU frame belum siap) -->
+        <!-- Standby / Preview Unggahan Ril -->
         <div
           v-if="!isRealStreamOn || (!hasReceivedFrame && !streamConnecting)"
           class="egg-stage"
           :class="streamMode"
-          @click="$emit('open-detail')"
-          title="Klik untuk membuka pop-up detail inspeksi"
-          style="cursor: pointer;"
         >
-          <!-- Candling Light Beam (Visible in candling mode) -->
-          <div v-if="streamMode === 'candling'" class="candling-beam"></div>
-
-          <!-- Real Image Preview (jika ada gambar dari API) -->
-          <div v-if="currentEgg.imageUrl" class="real-egg-wrapper">
+          <!-- Real Image Preview -->
+          <div
+            v-if="currentEgg && currentEgg.imageUrl"
+            class="real-egg-wrapper"
+            @click="$emit('open-detail')"
+            title="Klik untuk membuka pop-up detail inspeksi"
+            style="cursor: pointer; pointer-events: auto;"
+          >
             <img :src="currentEgg.imageUrl" class="real-egg-img" alt="Citra Telur Terdeteksi" />
           </div>
 
-          
-          <!-- Egg Silhouette & Texture (Simulasi Bawaan) -->
-          <div v-else class="egg-model" :class="[streamMode, currentEgg.grade.toLowerCase().replace(' ', '-')]">
-            <!-- Candling Interior Features -->
-            <div v-if="streamMode === 'candling'" class="air-cell-visual" :style="{ height: `${Math.min(36, currentEgg.airDepthCm * 30)}px` }">
-              <span class="air-cell-label">Kantung Udara: {{ currentEgg.airDepthCm }}cm</span>
-            </div>
-            <div v-if="streamMode === 'candling'" class="yolk-shadow"></div>
-
-            <!-- Defect Mark (if cracked or dirt) -->
-            <div v-if="currentEgg.yoloDefectClass === 'cracked'" class="defect-crack-mark">
-              <svg viewBox="0 0 100 100" class="crack-svg">
-                <path d="M45,20 L52,40 L44,55 L58,75 L49,90" stroke="#ff4757" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          <!-- Status Standby / Non-Egg -->
+          <div v-else class="camera-standby-placeholder">
+            <div class="standby-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
               </svg>
             </div>
-            <div v-if="currentEgg.yoloDefectClass === 'dirt'" class="defect-dirt-spot"></div>
+            <div v-if="scanStatus === 'not_egg'" class="standby-title standby-warn">
+              Objek Bukan Telur Ayam Valid
+            </div>
+            <div v-else class="standby-title">
+              Belum Ada Frame atau Citra Telur Dipindai
+            </div>
+            <div class="standby-sub">
+              {{ scanStatus === 'not_egg'
+                ? 'Deteksi telur dikosongkan dan tidak dimasukkan ke histori. Posisikan telur ayam dengan jelas lalu pindai ulang.'
+                : 'Sistem akan memotret & menganalisis otomatis saat konveyor berhenti, atau klik "Uji Citra Real (API)" untuk mengunggah foto telur.' }}
+            </div>
           </div>
         </div>
 
-        <!-- AI Bounding Box & HUD Reticle — selalu tampil di atas stream/simulasi -->
+        <!-- AI Bounding Box & HUD Reticle -->
         <div
+          v-if="currentEgg"
           class="bounding-box"
           :class="[currentEgg.grade.toLowerCase().replace(' ', '-'), { 'bounding-box-stream': isRealStreamOn }]"
           @click="$emit('open-detail')"
           style="cursor: pointer;"
         >
-          <!-- Corner brackets -->
           <span class="corner tl"></span>
           <span class="corner tr"></span>
           <span class="corner bl"></span>
           <span class="corner br"></span>
-
-          <!-- Crosshairs -->
           <div class="crosshair-h"></div>
           <div class="crosshair-v"></div>
-
-          <!-- Detection Tag -->
           <div class="hud-label-top">
-            <span class="label-class">{{ currentEgg.yoloDefectClass === 'good' ? 'EGG-OBJECT' : currentEgg.yoloDefectClass.toUpperCase() }}</span>
+            <span class="label-class">{{ (currentEgg.yoloDefectClass || 'good') === 'good' ? 'EGG-OBJECT' : currentEgg.yoloDefectClass.toUpperCase() }}</span>
             <span class="label-conf">{{ currentEgg.confidence }}%</span>
           </div>
-
-          <!-- Vertical scale bar -->
           <div class="hud-scale-bar">
-            <span>58.2mm</span>
+            <span>{{ currentEgg.length ? currentEgg.length + 'mm' : '-' }}</span>
           </div>
         </div>
 
@@ -141,13 +145,13 @@
           <div class="hud-left">
             <span class="hud-tag">Model: YOLOv8-seg</span>
             <span class="hud-sep">•</span>
-            <span class="hud-tag">Inf: {{ inferenceTime }}ms</span>
+            <span class="hud-tag">Inf: {{ inferenceTime ? inferenceTime + 'ms' : '-' }}</span>
             <span class="hud-sep">•</span>
-            <span class="hud-tag">Pipeline: CLAHE → YOLOv8</span>
+            <span class="hud-tag">Pipeline: Auto-Capture → AI</span>
           </div>
           <div class="hud-right">
             <span class="hud-tag lock-tag">
-              <span class="hud-lock-dot"></span> Auto-Focus (F/2.2)
+              <span class="hud-lock-dot"></span> {{ currentEgg ? 'Telur Terdeteksi' : (scanStatus === 'not_egg' ? 'Bukan Telur' : 'Menunggu Konveyor') }}
             </span>
           </div>
         </div>
@@ -184,7 +188,7 @@
               <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
             </svg>
             <span v-if="streamConnecting">Menghubungkan…</span>
-            <span v-else-if="isRealStreamOn">🔴 LIVE – Hentikan</span>
+            <span v-else-if="isRealStreamOn">🔌 Putuskan Kamera</span>
             <span v-else>📹 Hubungkan Stream</span>
             <span v-if="isRealStreamOn" class="live-dot"></span>
           </button>
@@ -203,37 +207,7 @@
             <span>{{ isEspLedOn ? '💡 Flash LED: ON' : '💡 Flash LED: OFF' }}</span>
           </button>
 
-          <!-- ═══ Tombol AUTO AI INSPECT (YOLOv8 + OpenCV) ═══ -->
-          <button
-            v-if="isRealStreamOn"
-            class="cam-btn side-btn"
-            :class="{ 'cam-btn-ai-active': isAutoAiActive, 'cam-btn-ai-inactive': !isAutoAiActive }"
-            @click="toggleAutoAi"
-            :title="isAutoAiActive ? 'Hentikan inspeksi AI otomatis berkala' : 'Aktifkan inspeksi YOLOv8 otomatis dari frame ESP32'"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
-            </svg>
-            <span>{{ isAutoAiActive ? '🤖 Auto AI (Aktif)' : '🤖 Auto AI (Mati)' }}</span>
-            <span v-if="isInferencing" class="infer-spinner"></span>
-          </button>
-
-          <!-- ═══ Tombol SCAN SATU FRAME INI ═══ -->
-          <button
-            v-if="isRealStreamOn"
-            class="cam-btn side-btn"
-            :disabled="isInferencing"
-            @click="inspectCurrentFrame"
-            title="Ambil frame saat ini dan kirim ke YOLOv8 untuk grading langsung"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>{{ isInferencing ? 'Menganalisis...' : '🎯 Scan Frame Ini' }}</span>
-          </button>
-
-          <!-- Tombol Unggah Citra Real untuk Uji API YOLOv8-seg & OpenCV -->
+          <!-- ═══ Tombol Unggah Citra Real untuk Uji API YOLOv8-seg & OpenCV ═══ -->
           <button
             class="cam-btn side-btn cam-btn-api"
             :disabled="apiLoading"
@@ -256,24 +230,8 @@
             @change="onFileSelected"
           />
 
-          <button class="cam-btn side-btn" @click="takeSnapshot" title="Ambil cuplikan gambar saat ini">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-            <span>Snapshot Manual</span>
-          </button>
-
-          <button class="cam-btn side-btn mode-switch-btn" @click="toggleStreamMode" :title="`Beralih ke mode ${streamMode === 'top' ? 'Candling' : 'Top-Light'}`">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-            </svg>
-            <span>Stream: {{ streamMode === 'top' ? 'Top-Light' : 'Candling' }}</span>
-          </button>
-
-          <button class="cam-btn side-btn cam-btn-inspect" @click="$emit('open-detail')" title="Buka Pop-up Detail Telur Terdeteksi">
+          <!-- ═══ Tombol Detail Telur ═══ -->
+          <button class="cam-btn side-btn cam-btn-inspect" :disabled="!currentEgg" @click="$emit('open-detail')" title="Buka Pop-up Detail Telur Terdeteksi">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -281,12 +239,16 @@
             <span>Detail Telur</span>
           </button>
 
-          <button class="cam-btn side-btn" @click="triggerToast('Kalibrasi titik fokus lensa selesai (F/2.2 - locked)')" title="Kalibrasi auto-fokus dan exposure">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          <!-- ═══ Info Mode Otomatis ═══ -->
+          <div class="auto-mode-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="auto-info-icon">
+              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
             </svg>
-            <span>Kalibrasi Fokus</span>
-          </button>
+            <div class="auto-info-text">
+              <span class="auto-info-title">🤖 Mode Otomatis Aktif</span>
+              <span class="auto-info-desc">Kamera auto-capture saat konveyor berhenti. Grading AI otomatis tanpa tombol manual.</span>
+            </div>
+          </div>
         </div>
 
         <div class="side-panel-footer">
@@ -294,29 +256,77 @@
         </div>
       </div>
     </div>
+
+    <!-- ── Panel Diagnostik Preprocessing ── -->
+    <transition name="diag-slide">
+      <div v-if="props.preprocessedImageUrl" class="preproc-panel">
+        <div class="preproc-header">
+          <span class="preproc-title">🔬 Hasil Preprocessing (Input AI Model)</span>
+          <span
+            class="lighting-badge"
+            :class="{
+              'badge-ok':     props.lightingAnalysis?.status === 'Pencahayaan Merata',
+              'badge-warn':   props.lightingAnalysis?.status === 'Terlalu Terang / Silau Flash' || props.lightingAnalysis?.status === 'Overexposed',
+              'badge-danger': props.lightingAnalysis?.status === 'Terlalu Gelap'
+            }"
+          >
+            {{ props.lightingAnalysis?.status || 'Tidak Diketahui' }}
+          </span>
+        </div>
+        <div class="preproc-body">
+          <img
+            :src="props.preprocessedImageUrl"
+            class="preproc-img"
+            alt="Gambar setelah preprocessing (input 640×640 ke YOLOv8)"
+            title="Gambar yang dikirim ke model YOLOv8 setelah segmentasi & normalisasi"
+          />
+          <div class="preproc-meta" v-if="props.lightingAnalysis">
+            <div class="meta-row">
+              <span class="meta-label">Kecerahan Rata-rata</span>
+              <span class="meta-val">{{ props.lightingAnalysis.mean_brightness?.toFixed(1) ?? '-' }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Pixel Silau (>230)</span>
+              <span class="meta-val">{{ props.lightingAnalysis.glare_pct?.toFixed(1) ?? '-' }}%</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Resolusi Input AI</span>
+              <span class="meta-val">640 × 640 px</span>
+            </div>
+            <p class="meta-hint">
+              💡 Gambar ini adalah yang dikirim ke YOLOv8-seg. Pastikan telur terlihat jelas, tidak gelap atau silau.
+            </p>
+          </div>
+        </div>
+      </div>
+    </transition>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
+import { eggApiService } from '../services/eggApiService'
 
-const emit = defineEmits(['open-detail'])
+const emit = defineEmits(['open-detail', 'clear-scan'])
 const props = defineProps({
-  fps: { type: [Number, String], default: 29.8 },
-  latency: { type: [Number, String], default: 14 },
-  inferenceTime: { type: [Number, String], default: 14.2 },
-  isLedOn: { type: Boolean, default: true },
+  fps: { type: [Number, String], default: 0 },
+  latency: { type: [Number, String], default: 0 },
+  inferenceTime: { type: [Number, String], default: 0 },
+  isLedOn: { type: Boolean, default: false },
   streamMode: { type: String, default: 'top' },
-  toggleStreamMode: { type: Function, required: true },
-  takeSnapshot: { type: Function, required: true },
-  isSnapshotting: { type: Boolean, default: false },
-  currentEgg: { type: Object, required: true },
+  currentEgg: { type: Object, default: null },
+  scanStatus: { type: String, default: 'idle' },
+  sorterCycleStatus: { type: String, default: 'IDLE' },
+  firebaseConnected: { type: Boolean, default: false },
   triggerToast: { type: Function, required: true },
   apiOnline: { type: Boolean, default: false },
   apiLoading: { type: Boolean, default: false },
   scanRealEgg: { type: Function, default: null },
   // ── ESP32-CAM Live Stream ──
-  esp32Url: { type: String, default: 'http://192.168.18.141' }
+  esp32Url: { type: String, default: 'http://192.168.1.11' },
+  // ── Preprocessing Diagnostik ──
+  preprocessedImageUrl: { type: String, default: null },
+  lightingAnalysis: { type: Object, default: null }
 })
 
 // ── File upload (uji API YOLOv8) ──
@@ -341,15 +351,23 @@ const onFileSelected = async (event) => {
   event.target.value = ''
 }
 
-// ── ESP32-CAM Live Stream State ──
-const currentEsp32Url = ref(localStorage.getItem('eggsort_esp32_url') || props.esp32Url || 'http://192.168.1.13')
+// ── ESP32-CAM Snapshot State ──
+const currentEsp32Url = ref(localStorage.getItem('eggsort_esp32_url') || props.esp32Url || 'http://192.168.1.11')
 const isRealStreamOn  = ref(false)
 const hasReceivedFrame = ref(false)
 const liveFrameSrc    = ref('')
 const streamError     = ref(false)
 const streamConnecting = ref(false)
 const isEspLedOn      = ref(false)
-let   streamInterval  = null
+
+watch(
+  () => props.esp32Url,
+  (newUrl) => {
+    if (newUrl && newUrl.trim()) {
+      currentEsp32Url.value = newUrl.trim()
+    }
+  }
+)
 
 const onFrameLoaded = () => {
   hasReceivedFrame.value = true
@@ -372,12 +390,13 @@ const toggleEspLed = async () => {
   }
 }
 
-const updateEsp32Url = () => {
+const updateEsp32Url = async () => {
   const newUrl = prompt('Masukkan URL / IP ESP32-CAM:', currentEsp32Url.value)
   if (newUrl && newUrl.trim()) {
     currentEsp32Url.value = newUrl.trim()
     localStorage.setItem('eggsort_esp32_url', currentEsp32Url.value)
-    props.triggerToast(`IP ESP32 diubah ke: ${currentEsp32Url.value}`)
+    await eggApiService.setSorterCameraUrl(currentEsp32Url.value)
+    props.triggerToast(`IP ESP32 diubah & disinkronkan ke backend: ${currentEsp32Url.value}`)
     if (isRealStreamOn.value) {
       stopEsp32Stream()
       startEsp32Stream()
@@ -385,83 +404,22 @@ const updateEsp32Url = () => {
   }
 }
 
-// ── Realtime Auto AI Inspection State ──
-const isAutoAiActive = ref(false)
-const isInferencing = ref(false)
-let   autoAiTimer   = null
-
-/** Ambil 1 frame dari ESP32 lalu kirim ke YOLOv8-seg API */
-const inspectCurrentFrame = async () => {
-  if (isInferencing.value || !props.scanRealEgg) return
-  
-  try {
-    isInferencing.value = true
-    const captureUrl = `${currentEsp32Url.value}/capture?_cb=${Date.now()}`
-    
-    // Fetch blob citra langsung dari ESP32
-    const res = await fetch(captureUrl, { cache: 'no-store' })
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`)
-    const blob = await res.blob()
-    
-    const file = new File([blob], `esp32_egg_${Date.now()}.jpg`, { type: 'image/jpeg' })
-    const previewUrl = URL.createObjectURL(blob)
-    
-    await props.scanRealEgg([file], previewUrl)
-  } catch (err) {
-    console.warn('[Auto AI Inspect Error]:', err)
-  } finally {
-    isInferencing.value = false
-  }
-}
-
-/** Toggle mode Auto AI Inspect */
-const toggleAutoAi = () => {
-  if (!props.apiOnline) {
-    props.triggerToast('⚠️ Backend Flask (Port 8000) belum ONLINE!')
-    return
-  }
-
-  isAutoAiActive.value = !isAutoAiActive.value
-  
-  if (isAutoAiActive.value) {
-    if (!isRealStreamOn.value) {
-      startEsp32Stream()
-    }
-    props.triggerToast('🤖 Auto AI Inspect DIAKTIFKAN (Inferensi berkala)')
-    // Jalankan pertama kali langsung
-    inspectCurrentFrame()
-    // Ulangi setiap 1800ms agar ESP32-CAM Non-PSRAM & GPU/CPU tetap stabil & dingin
-    autoAiTimer = setInterval(() => {
-      if (isRealStreamOn.value && !isInferencing.value) {
-        inspectCurrentFrame()
-      }
-    }, 1800)
-  } else {
-    if (autoAiTimer) {
-      clearInterval(autoAiTimer)
-      autoAiTimer = null
-    }
-    props.triggerToast('Auto AI Inspect DINONAKTIFKAN')
-  }
-}
-
-/** Mulai polling JPEG dari ESP32-CAM setiap 150 ms */
+/** Hubungkan ke ESP32-CAM dan ambil 1 frame snapshot awal */
 const startEsp32Stream = () => {
-  if (streamInterval) return
+  if (streamConnecting.value || isRealStreamOn.value) return
   streamConnecting.value = true
   streamError.value      = false
   hasReceivedFrame.value = false
 
-  // Frame pertama — test koneksi
+  const initialUrl = `${currentEsp32Url.value}/capture?_cb=${Date.now()}`
   const testImg = new Image()
   testImg.onload = () => {
     streamConnecting.value = false
     isRealStreamOn.value   = true
     hasReceivedFrame.value = true
-    props.triggerToast(`📹 ESP32-CAM terhubung: ${currentEsp32Url.value}`)
-    streamInterval = setInterval(() => {
-      liveFrameSrc.value = `${currentEsp32Url.value}/capture?_cb=${Date.now()}`
-    }, 180)
+    liveFrameSrc.value     = initialUrl
+    emit('clear-scan')
+    props.triggerToast(`📹 ESP32-CAM terhubung (Mode Snapshot): ${currentEsp32Url.value}`)
   }
   testImg.onerror = () => {
     streamConnecting.value = false
@@ -469,22 +427,16 @@ const startEsp32Stream = () => {
     isRealStreamOn.value   = false
     props.triggerToast(`⚠️ Gagal terhubung ke ESP32-CAM (${currentEsp32Url.value}). Cek apakah satu WiFi.`)
   }
-  testImg.src = `${currentEsp32Url.value}/capture?_cb=${Date.now()}`
+  testImg.src = initialUrl
 }
 
-/** Hentikan stream */
+/** Putuskan koneksi kamera */
 const stopEsp32Stream = () => {
-  if (autoAiTimer) {
-    clearInterval(autoAiTimer)
-    autoAiTimer = null
-    isAutoAiActive.value = false
-  }
-  if (streamInterval) { clearInterval(streamInterval); streamInterval = null }
-  isRealStreamOn.value = false
+  isRealStreamOn.value   = false
   hasReceivedFrame.value = false
-  liveFrameSrc.value   = ''
-  streamError.value    = false
-  props.triggerToast('📹 ESP32-CAM stream dihentikan.')
+  liveFrameSrc.value     = ''
+  streamError.value      = false
+  props.triggerToast('📹 Koneksi ESP32-CAM diputuskan.')
 }
 
 const toggleEsp32Stream = () => {
@@ -493,15 +445,25 @@ const toggleEsp32Stream = () => {
 }
 
 const handleStreamError = () => {
-  // Frame error sementara — jangan langsung matikan, coba lagi di interval berikutnya
   streamError.value = true
   setTimeout(() => { streamError.value = false }, 2000)
 }
 
-onUnmounted(() => {
-  if (streamInterval) clearInterval(streamInterval)
-  if (autoAiTimer) clearInterval(autoAiTimer)
-})
+// Jangan auto-jepret saat navigasi ke halaman Live Camera;
+// Cukup tampilkan foto dari sistem yang sudah berjalan (Firebase / hasil scan terakhir)
+watch(
+  () => props.currentEgg?.imageUrl,
+  (newUrl) => {
+    if (!newUrl) return
+    liveFrameSrc.value = newUrl
+    hasReceivedFrame.value = true
+    streamError.value = false
+    if (!isRealStreamOn.value) {
+      isRealStreamOn.value = true
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>
@@ -663,7 +625,7 @@ onUnmounted(() => {
   color: #ffffff !important;
 }
 
-/* ═══ Main Camera Layout (Grid 2 Kolom: Kiri 4:3 Viewport & Kanan Panel Kontrol) ═══ */
+/* ═══ Main Camera Layout ═══ */
 .camera-body-grid {
   display: grid;
   grid-template-columns: 1fr 290px;
@@ -677,7 +639,7 @@ onUnmounted(() => {
   }
 }
 
-/* Viewport Area (Rill 4:3 Aspek Rasio Kamera ESP32-CAM 640x480) */
+/* Viewport Area */
 .viewport-wrapper {
   position: relative;
   width: 100%;
@@ -694,7 +656,7 @@ onUnmounted(() => {
   margin: 0 auto;
 }
 
-/* ═══ Side Action Controls Panel (Sebelah Kanan Kamera) ═══ */
+/* ═══ Side Action Controls Panel ═══ */
 .camera-side-panel {
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
@@ -750,8 +712,6 @@ onUnmounted(() => {
 }
 
 /* ═══ ESP32-CAM REAL STREAM STYLES ═══ */
-
-/* Gambar JPEG dari ESP32 yang mengisi penuh viewport secara rill (contain 4:3) */
 .esp32-live-img {
   position: absolute;
   inset: 0;
@@ -762,7 +722,6 @@ onUnmounted(() => {
   background-color: #0b111e;
 }
 
-/* Overlay saat koneksi / error */
 .stream-status-overlay {
   position: absolute;
   inset: 0;
@@ -788,7 +747,6 @@ onUnmounted(() => {
   color: #f87171;
 }
 
-/* Spinner animasi saat connecting */
 .stream-spinner {
   width: 28px;
   height: 28px;
@@ -845,34 +803,6 @@ onUnmounted(() => {
   color: #f59e0b !important;
 }
 
-/* Tombol Auto AI */
-.cam-btn-ai-active {
-  background: linear-gradient(135deg, #059669, #10b981) !important;
-  color: #ffffff !important;
-  border-color: #10b981 !important;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
-  font-weight: 700;
-}
-.cam-btn-ai-active svg {
-  color: #ffffff !important;
-  animation: spin 3s linear infinite;
-}
-
-.cam-btn-ai-inactive {
-  background-color: rgba(16, 185, 129, 0.08) !important;
-  border-color: rgba(16, 185, 129, 0.3) !important;
-  color: #10b981 !important;
-}
-
-.infer-spinner {
-  width: 10px;
-  height: 10px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #ffffff;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
-
 /* Tombol ESP32 — state CONNECTING */
 .cam-btn-esp32-connecting {
   background-color: rgba(234, 179, 8, 0.12) !important;
@@ -903,7 +833,7 @@ onUnmounted(() => {
   50%       { opacity: 0.2; }
 }
 
-/* Badge IP di bawah camera-id */
+/* Badge IP */
 .esp32-ip-badge {
   margin-left: 8px;
   font-family: var(--font-mono);
@@ -915,7 +845,7 @@ onUnmounted(() => {
   border-radius: 4px;
 }
 
-/* Bounding Box — saat real stream: posisi absolute langsung di viewport (z-index tinggi) */
+/* Bounding Box — saat real stream */
 .bounding-box-stream {
   z-index: 25 !important;
   pointer-events: auto;
@@ -1135,15 +1065,9 @@ onUnmounted(() => {
   color: var(--teal-primary);
 }
 
-.camera-id-text {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.camera-id-text code {
-  font-family: var(--font-mono);
-  color: var(--teal-primary);
-  font-weight: 700;
+.cam-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
@@ -1153,5 +1077,202 @@ onUnmounted(() => {
     gap: 4px;
   }
 }
-</style>
 
+/* ── Auto Mode Info Box ── */
+.auto-mode-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 8px;
+  margin-top: 4px;
+}
+
+.auto-info-icon {
+  width: 18px;
+  height: 18px;
+  color: #10b981;
+  flex-shrink: 0;
+  margin-top: 1px;
+  animation: spin 4s linear infinite;
+}
+
+.auto-info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.auto-info-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.auto-info-desc {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ── Preprocessing Diagnostic Panel ── */
+.preproc-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+  margin-top: 4px;
+}
+
+.preproc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preproc-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+.lighting-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-ok     { background: rgba(52,211,153,.15); color: #34d399; border: 1px solid rgba(52,211,153,.3); }
+.badge-warn   { background: rgba(251,191,36,.15);  color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+.badge-danger { background: rgba(239,68,68,.15);   color: #ef4444; border: 1px solid rgba(239,68,68,.3); }
+
+.preproc-body {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.preproc-img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--border-card);
+  background: #0a0a0a;
+  flex-shrink: 0;
+}
+
+.preproc-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-card);
+}
+
+.meta-label { color: var(--text-secondary); }
+.meta-val   { font-weight: 600; color: var(--text-primary); }
+
+.meta-hint {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+/* ── Slide-in transition ── */
+.diag-slide-enter-active, .diag-slide-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.diag-slide-enter-from, .diag-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* ── Standby Placeholder ── */
+.camera-standby-placeholder {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 32px;
+  max-width: 420px;
+  gap: 8px;
+}
+
+.standby-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.standby-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.standby-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.standby-title.standby-warn {
+  color: #fbbf24;
+}
+
+.standby-sub {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.tag-metric-highlight {
+  color: #fbbf24 !important;
+  background-color: rgba(251, 191, 36, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  font-weight: 700;
+}
+
+.cam-btn-inspect {
+  background-color: rgba(99, 102, 241, 0.08) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+  color: #818cf8 !important;
+}
+.cam-btn-inspect:hover:not(:disabled) {
+  background-color: rgba(99, 102, 241, 0.15) !important;
+}
+</style>

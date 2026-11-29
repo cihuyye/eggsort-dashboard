@@ -4,55 +4,18 @@
     <div class="profile-page-header">
       <div class="header-titles">
         <div class="category-tag font-mono">
-          AKUN OPERATOR // PENGATURAN PROFIL & KEAMANAN
+          AKUN OPERATOR // PENGATURAN PROFIL
         </div>
         <h1 class="page-title">Pengaturan Akun Operator</h1>
         <p class="page-subtitle">
-          Kelola data informasi personal, kredensial masuk, dan keamanan akun Anda di stasiun kerja EggSort-AI.
+          Kelola data informasi personal dan sesi aktif akun Anda di stasiun kerja EggSort-AI.
         </p>
-      </div>
-
-      <!-- Section Switcher Tabs -->
-      <div class="header-action-tabs">
-        <button
-          class="tab-btn"
-          :class="{ active: profileTab === 'personal' }"
-          @click="profileTab = 'personal'"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-          <span>Data Personal</span>
-        </button>
-
-        <button
-          class="tab-btn"
-          :class="{ active: profileTab === 'security' }"
-          @click="profileTab = 'security'"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          <span>Kata Sandi</span>
-        </button>
       </div>
     </div>
 
-    <!-- Hero Profile Identity Card -->
+    <!-- Hero Profile Identity Card (Tanpa Foto) -->
     <div class="hero-profile-card">
       <div class="hero-left">
-        <!-- Avatar with Online Dot -->
-        <div class="avatar-container">
-          <img
-            :src="formAvatar || operatorProfile.avatarUrl"
-            alt="Operator Avatar"
-            class="operator-img"
-          />
-          <span class="avatar-online-badge" title="Status: Online & Mengawasi"></span>
-        </div>
-
         <div class="hero-identity-text">
           <div class="name-badge-row">
             <h2 class="operator-display-name">
@@ -72,31 +35,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Avatar Actions -->
-      <div class="hero-right">
-        <input
-          type="file"
-          ref="avatarFileInput"
-          accept="image/*"
-          style="display: none"
-          @change="onAvatarFileChange"
-        />
-        <button class="btn-upload-photo" @click="triggerAvatarUpload">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-            <circle cx="12" cy="13" r="4" />
-          </svg>
-          <span>Unggah Foto</span>
-        </button>
-
-        <button class="btn-remove-photo" @click="removeAvatar" title="Hapus foto profil">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="3 6 5 6 21 6" />
-            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-          </svg>
-        </button>
-      </div>
     </div>
 
     <!-- Main Content 2-Column Grid -->
@@ -112,200 +50,40 @@
           </div>
           <div class="header-text-block">
             <h3 class="card-title">Informasi Pribadi</h3>
-            <p class="card-desc">Perbarui identitas profil dan detail kontak kerja Anda.</p>
+            <p class="card-desc">Identitas akun operator yang terhubung dengan Firebase Authentication.</p>
           </div>
         </div>
 
-        <form @submit.prevent="savePersonalInfo" class="form-body">
-          <!-- Nama Lengkap -->
+        <div class="form-body">
+          <!-- Nama Lengkap (Read-only) -->
           <div class="form-group">
             <label class="form-label">NAMA LENGKAP</label>
             <input
               type="text"
-              v-model="formFullName"
-              class="form-input"
-              placeholder="Masukkan nama lengkap"
-              required
+              :value="formFullName"
+              class="form-input form-input-readonly"
+              readonly
+              disabled
             />
           </div>
 
-          <!-- Email & Nomor WhatsApp (2 Columns) -->
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label">EMAIL INSTITUSI</label>
-              <input
-                type="email"
-                v-model="formEmail"
-                class="form-input"
-                placeholder="operator@polije.ac.id"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">NOMOR WHATSAPP / TELEPON</label>
-              <input
-                type="text"
-                v-model="formPhone"
-                class="form-input"
-                placeholder="+62 812-3456-7890"
-                required
-              />
-            </div>
+          <!-- Email Institusi (Read-only) -->
+          <div class="form-group">
+            <label class="form-label">EMAIL INSTITUSI</label>
+            <input
+              type="email"
+              :value="formEmail"
+              class="form-input form-input-readonly"
+              readonly
+              disabled
+            />
           </div>
-
-          <!-- Form Action Buttons -->
-          <div class="form-actions-footer">
-            <button type="button" class="btn-cancel" @click="resetPersonalForm">
-              Batal
-            </button>
-            <button type="submit" class="btn-save-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                <polyline points="17 21 17 13 7 13 7 21" />
-                <polyline points="7 3 7 8 15 8" />
-              </svg>
-              <span>Simpan Perubahan</span>
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
 
-      <!-- Right Column: Password & Active Session -->
+      <!-- Right Column: Active Session -->
       <div class="right-column-stack">
-        <!-- 1. Ganti Kata Sandi Card -->
-        <div class="card-section password-card">
-          <div class="card-section-header">
-            <div class="header-icon-box">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            <div class="header-text-block">
-              <h3 class="card-title">Ganti Kata Sandi</h3>
-              <p class="card-desc">Perbarui sandi akun secara berkala.</p>
-            </div>
-          </div>
-
-          <form @submit.prevent="submitChangePassword" class="form-body">
-            <!-- Kata Sandi Saat Ini -->
-            <div class="form-group">
-              <label class="form-label">KATA SANDI SAAT INI</label>
-              <div class="input-with-eye">
-                <input
-                  :type="showCurPass ? 'text' : 'password'"
-                  v-model="curPassword"
-                  class="form-input"
-                  placeholder="••••••••••••"
-                  required
-                />
-                <button type="button" class="btn-eye" @click="showCurPass = !showCurPass">
-                  <svg v-if="showCurPass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                  <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Kata Sandi Baru -->
-            <div class="form-group">
-              <label class="form-label">KATA SANDI BARU</label>
-              <div class="input-with-eye">
-                <input
-                  :type="showNewPass ? 'text' : 'password'"
-                  v-model="newPassword"
-                  class="form-input"
-                  placeholder="Minimal 8 karakter"
-                  required
-                />
-                <button type="button" class="btn-eye" @click="showNewPass = !showNewPass">
-                  <svg v-if="showNewPass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </svg>
-                  <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Konfirmasi Kata Sandi Baru -->
-            <div class="form-group">
-              <label class="form-label">KONFIRMASI KATA SANDI BARU</label>
-              <input
-                type="password"
-                v-model="confirmPassword"
-                class="form-input"
-                placeholder="Ulangi kata sandi baru"
-                required
-              />
-            </div>
-
-            <!-- Password Requirements Checklist -->
-            <div class="password-rules-box">
-              <div class="rules-label">KETENTUAN SANDI:</div>
-              <div class="rule-item" :class="{ met: isMinLengthMet }">
-                <span class="rule-icon">
-                  <svg v-if="isMinLengthMet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span v-else class="empty-circle"></span>
-                </span>
-                <span>Minimal 8 karakter kombinasi</span>
-              </div>
-              <div class="rule-item" :class="{ met: isCapitalNumberMet }">
-                <span class="rule-icon">
-                  <svg v-if="isCapitalNumberMet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span v-else class="empty-circle"></span>
-                </span>
-                <span>Mengandung setidaknya 1 huruf kapital &amp; angka</span>
-              </div>
-              <div
-                class="rule-item"
-                :class="{
-                  met: isDifferentFromCurrent && curPassword.length > 0 && newPassword.length > 0,
-                  invalid: !isDifferentFromCurrent && curPassword.length > 0 && newPassword.length > 0
-                }"
-              >
-                <span class="rule-icon">
-                  <svg v-if="isDifferentFromCurrent && curPassword.length > 0 && newPassword.length > 0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <svg v-else-if="!isDifferentFromCurrent && curPassword.length > 0 && newPassword.length > 0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="icon-error">
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                  <span v-else class="empty-circle"></span>
-                </span>
-                <span>
-                  {{ !isDifferentFromCurrent && curPassword.length > 0 && newPassword.length > 0
-                    ? 'Sandi baru tidak boleh sama dengan sandi saat ini!'
-                    : 'Tidak boleh sama dengan sandi saat ini' }}
-                </span>
-              </div>
-            </div>
-
-            <button type="submit" class="btn-update-password">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 2l-2 2m-6 6l7-7" />
-                <path d="M3 10a7 7 0 1 0 14 0 7 7 0 0 0-14 0z" />
-              </svg>
-              <span>Perbarui Kata Sandi</span>
-            </button>
-          </form>
-        </div>
-
-        <!-- 2. Sesi Login Aktif Card -->
+        <!-- Sesi Login Aktif Card -->
         <div class="card-section session-card">
           <div class="card-section-header">
             <div class="header-icon-box">
@@ -356,7 +134,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, watch } from 'vue'
+import { logoutFirebase } from '../services/firebase'
 
 const props = defineProps({
   operatorProfile: {
@@ -373,60 +152,29 @@ const props = defineProps({
   }
 })
 
-const profileTab = ref('personal')
+// Ambil nama default dari prefix email (misal: operator@gmail.com -> Operator)
+const deriveNameFromEmail = (emailStr) => {
+  const prefix = (emailStr || '').split('@')[0]?.trim()
+  if (!prefix) return 'Operator'
+  return prefix.charAt(0).toUpperCase() + prefix.slice(1)
+}
 
 // Form Personal State
-const formFullName = ref(props.operatorProfile.fullName)
+const formFullName = ref(props.operatorProfile.fullName || deriveNameFromEmail(props.operatorProfile.email))
 const formEmail = ref(props.operatorProfile.email)
 const formPhone = ref(props.operatorProfile.phone)
-const formAvatar = ref(props.operatorProfile.avatarUrl)
 
-// Password Form State
-const curPassword = ref('')
-const newPassword = ref('')
-const confirmPassword = ref('')
-const showCurPass = ref(false)
-const showNewPass = ref(false)
-
-const avatarFileInput = ref(null)
-
-const isMinLengthMet = computed(() => newPassword.value.length >= 8)
-const isCapitalNumberMet = computed(() => {
-  const val = newPassword.value
-  return /[A-Z]/.test(val) && /[0-9]/.test(val)
-})
-const isDifferentFromCurrent = computed(() => {
-  if (!curPassword.value || !newPassword.value) return true
-  return curPassword.value !== newPassword.value
-})
-
-const triggerAvatarUpload = () => {
-  avatarFileInput.value?.click()
-}
-
-const onAvatarFileChange = (e) => {
-  const file = e.target.files[0]
-  if (file) {
-    const reader = new FileReader()
-    reader.onload = (event) => {
-      formAvatar.value = event.target.result
-      props.updateProfile({ avatarUrl: formAvatar.value })
-      props.triggerToast('Foto profil operator berhasil diperbarui!')
-    }
-    reader.readAsDataURL(file)
+watch(
+  () => [props.operatorProfile.fullName, props.operatorProfile.email, props.operatorProfile.phone],
+  ([newFullName, newEmail, newPhone]) => {
+    formEmail.value = newEmail
+    formFullName.value = newFullName || deriveNameFromEmail(newEmail)
+    formPhone.value = newPhone
   }
-}
-
-const removeAvatar = () => {
-  if (confirm('Hapus foto profil operator?')) {
-    formAvatar.value = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=400'
-    props.updateProfile({ avatarUrl: formAvatar.value })
-    props.triggerToast('Foto profil telah di-reset ke avatar default.')
-  }
-}
+)
 
 const resetPersonalForm = () => {
-  formFullName.value = props.operatorProfile.fullName
+  formFullName.value = props.operatorProfile.fullName || deriveNameFromEmail(props.operatorProfile.email)
   formEmail.value = props.operatorProfile.email
   formPhone.value = props.operatorProfile.phone
   props.triggerToast('Formulir dibatalkan ke data awal.')
@@ -436,37 +184,18 @@ const savePersonalInfo = () => {
   props.updateProfile({
     fullName: formFullName.value,
     email: formEmail.value,
-    phone: formPhone.value,
-    avatarUrl: formAvatar.value
+    phone: formPhone.value
   })
 }
 
-const submitChangePassword = () => {
-  if (curPassword.value && newPassword.value && curPassword.value === newPassword.value) {
-    props.triggerToast('Kata sandi baru tidak boleh sama dengan kata sandi saat ini!')
-    return
-  }
-  if (!isMinLengthMet.value) {
-    props.triggerToast('Kata sandi harus minimal 8 karakter!')
-    return
-  }
-  if (!isCapitalNumberMet.value) {
-    props.triggerToast('Kata sandi harus mengandung kombinasi huruf kapital dan angka!')
-    return
-  }
-  if (newPassword.value !== confirmPassword.value) {
-    props.triggerToast('Konfirmasi kata sandi baru tidak cocok!')
-    return
-  }
-  curPassword.value = ''
-  newPassword.value = ''
-  confirmPassword.value = ''
-  props.triggerToast('Kata sandi operator berhasil diperbarui!')
-}
-
-const handleLogout = () => {
+const handleLogout = async () => {
   if (confirm('Apakah Anda yakin ingin keluar dari sesi stasiun kerja ini?')) {
-    props.triggerToast('Sesi operator berhasil diakhiri.')
+    try {
+      await logoutFirebase()
+      props.triggerToast('Sesi operator berhasil diakhiri.')
+    } catch {
+      props.triggerToast('Gagal keluar dari sesi Firebase.')
+    }
   }
 }
 </script>

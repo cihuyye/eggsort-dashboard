@@ -12,7 +12,7 @@
         </svg>
         <span class="card-title">Keputusan Mutu (YOLOv8-seg Engine)</span>
       </div>
-      <button class="btn-popup-head" @click="$emit('open-detail')" title="Buka Pop-up Detail">
+      <button class="btn-popup-head" :disabled="!currentEgg" @click="$emit('open-detail')" title="Buka Pop-up Detail">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -23,78 +23,94 @@
       </button>
     </div>
 
-    <!-- Grade Hero Card (Clickable to open pop-up) -->
-    <div
-      class="hero-decision-box"
-      :class="currentEgg.grade.toLowerCase().replace(' ', '-')"
-      @click="$emit('open-detail')"
-      title="Klik untuk membuka pop-up detail"
-    >
-      <div class="decision-left">
-        <div class="classification-meta">KLASIFIKASI TELUR TERPINDAI</div>
-        <div class="grade-big-name">{{ currentEgg.grade }}</div>
-        <div class="grade-status-pill">
-          <span class="pill-dot"></span>
-          <span>{{ currentEgg.gradeLabel }}</span>
-        </div>
-      </div>
-
-      <div class="decision-right">
-        <div class="score-meta">Confidence Score</div>
-        <div class="score-value">{{ currentEgg.confidence }}%</div>
-        <div class="yolo-prob-row">
-          <span>YOLOv8-seg Probability:</span>
-          <strong>{{ currentEgg.yoloProbability }}</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- Routing Actuator Section -->
-    <div class="routing-actuator-box">
-      <div class="actuator-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="16 3 21 3 21 8" />
-          <line x1="4" y1="20" x2="21" y2="3" />
-          <polyline points="21 16 21 21 16 21" />
-          <line x1="15" y1="15" x2="21" y2="21" />
-          <line x1="4" y1="4" x2="9" y2="9" />
-        </svg>
-      </div>
-      <div class="actuator-text-box">
-        <div class="actuator-label">Routing Aktuator: Gate 1</div>
-        <div class="actuator-detail">{{ currentEgg.actuator }}</div>
-      </div>
-      <div class="trig-time-badge">
-        Trig: {{ currentEgg.triggerTime }}
-      </div>
-    </div>
-
-    <!-- Algorithm Decision Criteria Checklist -->
-    <div class="algorithm-reasons-box">
-      <div class="reasons-header">ALASAN KEPUTUSAN ALGORITMA:</div>
-      <div class="criteria-list">
-        <div
-          v-for="(crit, index) in currentEgg.criteria"
-          :key="index"
-          class="criteria-item"
-          :class="{ passed: crit.passed, failed: !crit.passed }"
-        >
-          <div class="crit-icon-box">
-            <!-- Check Icon for Passed -->
-            <svg v-if="crit.passed" class="crit-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <!-- Cross / Exclamation for Failed -->
-            <svg v-else class="crit-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </div>
-          <div class="crit-content">
-            <span class="crit-title">{{ crit.title }}:</span>
-            <span class="crit-desc">{{ crit.desc }}</span>
+    <template v-if="currentEgg">
+      <!-- Grade Hero Card (Clickable to open pop-up) -->
+      <div
+        class="hero-decision-box"
+        :class="currentEgg.grade.toLowerCase().replace(' ', '-')"
+        @click="$emit('open-detail')"
+        title="Klik untuk membuka pop-up detail"
+      >
+        <div class="decision-left">
+          <div class="classification-meta">KLASIFIKASI TELUR TERPINDAI</div>
+          <div class="grade-big-name">{{ currentEgg.grade }}</div>
+          <div class="grade-status-pill">
+            <span class="pill-dot"></span>
+            <span>{{ currentEgg.gradeLabel }}</span>
           </div>
         </div>
+
+        <div class="decision-right">
+          <div class="score-meta">Confidence Score</div>
+          <div class="score-value">{{ currentEgg.confidence }}%</div>
+          <div class="yolo-prob-row">
+            <span>YOLOv8-seg Probability:</span>
+            <strong>{{ currentEgg.yoloProbability }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Routing Actuator Section -->
+      <div class="routing-actuator-box">
+        <div class="actuator-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 3 21 3 21 8" />
+            <line x1="4" y1="20" x2="21" y2="3" />
+            <polyline points="21 16 21 21 16 21" />
+            <line x1="15" y1="15" x2="21" y2="21" />
+            <line x1="4" y1="4" x2="9" y2="9" />
+          </svg>
+        </div>
+        <div class="actuator-text-box">
+          <div class="actuator-label">
+            Routing Aktuator: {{ currentEgg.grade === 'GRADE A' ? 'Gate 1' : (currentEgg.grade === 'GRADE B' ? 'Gate 2' : 'Reject Ejector') }}
+          </div>
+          <div class="actuator-detail">{{ currentEgg.actuator }}</div>
+        </div>
+        <div class="trig-time-badge">
+          Trig: {{ currentEgg.triggerTime }}
+        </div>
+      </div>
+
+      <!-- Algorithm Decision Criteria Checklist -->
+      <div class="algorithm-reasons-box">
+        <div class="reasons-header">ALASAN KEPUTUSAN ALGORITMA:</div>
+        <div class="criteria-list">
+          <div
+            v-for="(crit, index) in currentEgg.criteria"
+            :key="index"
+            class="criteria-item"
+            :class="{ passed: crit.passed, failed: !crit.passed }"
+          >
+            <div class="crit-icon-box">
+              <!-- Check Icon for Passed -->
+              <svg v-if="crit.passed" class="crit-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <!-- Cross / Exclamation for Failed -->
+              <svg v-else class="crit-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+            <div class="crit-content">
+              <span class="crit-title">{{ crit.title }}:</span>
+              <span class="crit-desc">{{ crit.desc }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- Empty / Not-Egg State -->
+    <div v-else class="empty-decision-box" :class="{ 'is-not-egg': scanStatus === 'not_egg' }">
+      <div class="empty-decision-title">
+        {{ scanStatus === 'not_egg' ? '⚠️ Bukan Objek Telur' : 'Menunggu Pemindaian' }}
+      </div>
+      <div class="empty-decision-sub">
+        {{ scanStatus === 'not_egg'
+          ? 'Objek pada frame tidak terdeteksi sebagai telur ayam valid. Keputusan mutu dan routing dikosongkan.'
+          : 'Belum ada frame kamera yang dipindai atau foto telur yang diunggah.' }}
       </div>
     </div>
   </div>
@@ -104,7 +120,11 @@
 defineProps({
   currentEgg: {
     type: Object,
-    required: true
+    default: null
+  },
+  scanStatus: {
+    type: String,
+    default: 'idle'
   }
 })
 
@@ -428,6 +448,39 @@ defineEmits(['open-detail'])
 .crit-desc {
   color: var(--text-muted);
   font-size: 0.72rem;
+}
+
+.empty-decision-box {
+  background-color: var(--bg-card-subtle);
+  border: 1px dashed var(--border-card);
+  border-radius: 12px;
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.empty-decision-box.is-not-egg {
+  border-color: rgba(245, 158, 11, 0.45);
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+.empty-decision-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-title);
+}
+
+.empty-decision-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.btn-popup-head:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 </style>
 

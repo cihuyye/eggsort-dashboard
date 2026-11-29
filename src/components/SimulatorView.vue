@@ -480,16 +480,29 @@ const runPrediction = async () => {
     const data = await eggApiService.predictEgg(selectedFiles.value)
     rawJson.value = data
 
-    // Summary & Decisions
-    finalDecision.value = data.final_grading_decision || {}
-    summary360.value = {
-      totalAngles: data.total_angles,
-      dominantDefect: data.summary_360?.dominant_defect,
-      confidence: data.summary_360?.confidence,
-      notes: data.summary_360?.notes
+    if (data.is_egg === false || data.status === 'not_egg') {
+      finalDecision.value = {
+        grade: '',
+        grade_code: 'NOT_EGG',
+        reason: data.final_grading_decision?.reason || 'Objek pada citra bukan telur ayam valid.',
+        hardware_sorting_action: 'Bukan Objek Telur — Keputusan Mutu Dikosongkan',
+        standard_reference: 'SNI 3926:2023 (Tabel 1: Kerabang & Bentuk)'
+      }
+      summary360.value = {}
+      geometry.value = {}
+      llmInterpretation.value = ''
+    } else {
+      // Summary & Decisions
+      finalDecision.value = data.final_grading_decision || {}
+      summary360.value = {
+        totalAngles: data.total_angles,
+        dominantDefect: data.summary_360?.dominant_defect,
+        confidence: data.summary_360?.confidence,
+        notes: data.summary_360?.notes
+      }
+      geometry.value = data.opencv_geometry_inspection || {}
+      llmInterpretation.value = data.llm_interpretation || ''
     }
-    geometry.value = data.opencv_geometry_inspection || {}
-    llmInterpretation.value = data.llm_interpretation || ''
 
     // Update angle items
     const angles = data.angles || []
@@ -508,7 +521,7 @@ const runPrediction = async () => {
     })
 
     if (data.is_egg === false || data.status === 'not_egg') {
-      props.triggerToast('⚠️ Peringatan: Objek pada citra bukan telur ayam valid.')
+      props.triggerToast('⚠️ Objek bukan telur ayam valid. Semua metrik dikosongkan.')
     } else {
       props.triggerToast('Analisis 360° & Audit SNI berhasil diselesaikan!')
     }

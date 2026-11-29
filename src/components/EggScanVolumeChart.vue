@@ -133,10 +133,10 @@ Chart.register(
 )
 
 const props = defineProps({
-  totalScanned: { type: Number, default: 1428 },
-  gradeACount: { type: Number, default: 1085 },
-  gradeBCount: { type: Number, default: 247 },
-  rejectCount: { type: Number, default: 96 }
+  totalScanned: { type: Number, default: 0 },
+  gradeACount: { type: Number, default: 0 },
+  gradeBCount: { type: Number, default: 0 },
+  rejectCount: { type: Number, default: 0 }
 })
 
 // States
@@ -145,55 +145,28 @@ const selectedGrade = ref('ALL') // 'ALL', 'GRADE_A', 'GRADE_B', 'REJECT'
 const canvasRef = ref(null)
 let chartInstance = null
 
-// Bobot distribusi per jam kerja untuk memetakan data live hari ini
-const hourlyWeights = [0.08, 0.10, 0.12, 0.11, 0.07, 0.12, 0.11, 0.10, 0.09, 0.10]
-
-const distributeCount = (totalCount) => {
-  const distributed = []
-  let runningSum = 0
-  for (let i = 0; i < hourlyWeights.length - 1; i++) {
-    const val = Math.round(hourlyWeights[i] * totalCount)
-    distributed.push(val)
-    runningSum += val
-  }
-  // Slot terakhir (jam sesi saat ini) memastikan jumlah total sama persis 100%
-  distributed.push(Math.max(0, totalCount - runningSum))
-  return distributed
-}
-
-// Dataset Dinamis yang selalu sinkron dengan KPI Card di atasnya
+// Dataset Dinamis yang selalu sinkron 100% dengan KPI Card (tanpa angka dummy)
 const currentData = computed(() => {
   if (timeRange.value === 'today') {
-    // Hari Ini: terdistribusi per jam kerja dengan akumulasi persis sama dengan KPI Card
     return {
-      labels: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00 (Sesi Ini)'],
-      gradeA: distributeCount(props.gradeACount),
-      gradeB: distributeCount(props.gradeBCount),
-      reject: distributeCount(props.rejectCount)
+      labels: ['08:00', '10:00', '12:00', '14:00', '16:00', 'Sesi Saat Ini'],
+      gradeA: [0, 0, 0, 0, 0, props.gradeACount],
+      gradeB: [0, 0, 0, 0, 0, props.gradeBCount],
+      reject: [0, 0, 0, 0, 0, props.rejectCount]
     }
   } else if (timeRange.value === 'week') {
-    // 1 Minggu Terakhir: 6 hari sebelumnya + hari ini (mengambil data KPI live)
-    const prevDaysA = [980, 1020, 1060, 1140, 1200, 950]
-    const prevDaysB = [215, 230, 240, 255, 270, 205]
-    const prevDaysR = [80, 85, 92, 102, 95, 74]
-
     return {
       labels: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Hari Ini'],
-      gradeA: [...prevDaysA, props.gradeACount],
-      gradeB: [...prevDaysB, props.gradeBCount],
-      reject: [...prevDaysR, props.rejectCount]
+      gradeA: [0, 0, 0, 0, 0, 0, props.gradeACount],
+      gradeB: [0, 0, 0, 0, 0, 0, props.gradeBCount],
+      reject: [0, 0, 0, 0, 0, 0, props.rejectCount]
     }
   } else {
-    // 1 Bulan Terakhir: Minggu 1-3 historis + Minggu 4 sesi berjalan (mengambil data KPI live)
-    const m1A = 7250, m2A = 7840, m3A = 7620
-    const m1B = 1620, m2B = 1750, m3B = 1690
-    const m1R = 610, m2R = 660, m3R = 640
-
     return {
-      labels: ['Minggu 1 (Tgl 1-7)', 'Minggu 2 (Tgl 8-14)', 'Minggu 3 (Tgl 15-21)', 'Minggu 4 (Berjalan)'],
-      gradeA: [m1A, m2A, m3A, Math.round(props.gradeACount * 4.2)],
-      gradeB: [m1B, m2B, m3B, Math.round(props.gradeBCount * 4.2)],
-      reject: [m1R, m2R, m3R, Math.round(props.rejectCount * 4.2)]
+      labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4 (Berjalan)'],
+      gradeA: [0, 0, 0, props.gradeACount],
+      gradeB: [0, 0, 0, props.gradeBCount],
+      reject: [0, 0, 0, props.rejectCount]
     }
   }
 })

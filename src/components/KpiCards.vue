@@ -20,9 +20,9 @@
       <div class="kpi-footer">
         <span class="trend-badge positive">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="18 15 12 9 6 15" />
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
-          +12.4%
+          {{ totalScanned > 0 ? 'Data Ril' : 'Siaga' }}
         </span>
         <span class="kpi-subtext">{{ speedPerMin }} Butir / Menit</span>
       </div>
@@ -104,15 +104,15 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  totalScanned: { type: Number, default: 1428 },
-  gradeACount: { type: Number, default: 1085 },
-  gradeBCount: { type: Number, default: 247 },
-  rejectCount: { type: Number, default: 96 },
-  gradeAPercent: { type: String, default: '76.0' },
-  gradeBPercent: { type: String, default: '17.3' },
-  rejectPercent: { type: String, default: '6.7' },
-  speedPerMin: { type: Number, default: 45 },
-  rejectCapacity: { type: Number, default: 12 }
+  totalScanned: { type: Number, default: 0 },
+  gradeACount: { type: Number, default: 0 },
+  gradeBCount: { type: Number, default: 0 },
+  rejectCount: { type: Number, default: 0 },
+  gradeAPercent: { type: String, default: '0.0' },
+  gradeBPercent: { type: String, default: '0.0' },
+  rejectPercent: { type: String, default: '0.0' },
+  speedPerMin: { type: Number, default: 0 },
+  rejectCapacity: { type: Number, default: 0 }
 })
 
 const formattedTotal = computed(() => Number(props.totalScanned).toLocaleString())

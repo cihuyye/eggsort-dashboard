@@ -87,5 +87,39 @@ export const eggApiService = {
     const response = await eggApiClient.post('/api/v1/chat', payload)
     return response.data
   },
+
+  // Sinkronisasi konfigurasi IP ESP32-CAM ke backend Python & Firebase
+  async setSorterCameraUrl(esp32Url) {
+    try {
+      const response = await eggApiClient.post('/api/v1/sorter/config', {
+        esp32_cam_ip: esp32Url,
+      })
+      return response.data
+    } catch (error) {
+      console.warn('[EggApi] Gagal sinkronisasi IP kamera ke backend:', error)
+      return null
+    }
+  },
+
+  // Ambil status siklus sorter terbaru dari backend
+  async getSorterStatus() {
+    try {
+      const response = await eggApiClient.get('/api/v1/sorter/status')
+      return response.data
+    } catch (error) {
+      return null
+    }
+  },
+
+  // Reset state & statistik sorter di Firebase lewat backend
+  async resetSorterState() {
+    try {
+      const response = await eggApiClient.post('/api/v1/sorter/reset')
+      return response.data
+    } catch (error) {
+      console.warn('[EggApi] Gagal reset state sorter di backend:', error)
+      return null
+    }
+  },
 }
 
