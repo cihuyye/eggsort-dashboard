@@ -10,23 +10,23 @@
 Dashboard ini dirancang khusus untuk memonitor lini konveyor sortir telur ayam konsumsi industri secara *real-time*:
 
 * **Live Inspection Stream**: Menampilkan citra inspeksi (ESP32-CAM stream atau simulasi berkas citra).
-* **Klasifikasi Mutu Otomatis (SNI 3926:2023)**:
-  - **Mutu I (Grade A / Prima)** $\rightarrow$ Baki Kemasan Ritel Berlabel
-  - **Mutu II (Grade B / Standar)** $\rightarrow$ Wadah Industri Olahan Pangan
-  - **Mutu III (Reject / Afkir)** $\rightarrow$ Wadah Karantina Pangan
+* **Klasifikasi Mutu 3-Jalur Berbasis SNI 3926:2023**:
+  - **Grade A (Mutu I SNI)** $\rightarrow$ Gate 1 (Utuh, bersih, Shape Index Normal 72–76%)
+  - **Grade B (Mutu II SNI)** $\rightarrow$ Gate 2 (Utuh, sedikit noda maks. 1/32 tanpa kotoran, Shape Index Normal 72–76%)
+  - **Grade C (Reject)** $\rightarrow$ Gate 3 / Reject Ejector (Mencakup **Mutu III SNI** seperti bentuk abnormal/noda $>1/32$ serta telur retak/tidak utuh)
 * **Telemetri Fisik Telur (OpenCV Vision)**:
   - Panjang ($L$) & Lebar ($W$) dalam milimeter
-  - **Egg Shape Index (ESI)**: Rasio bentuk telur (Normal 72–76%, Lonjong <72%, Bulat >76%)
-  - Estimasi Bobot Gram & Kategori Ukuran SNI (Kecil, Sedang, Besar, Sangat Besar)
+  - **Egg Shape Index (ESI)**: Rasio bentuk telur (Normal 72–76%, Abnormal &lt;72% atau &gt;76%)
+  - Estimasi Bobot Gram & Kategori Ukuran Resmi Pasal 4.2 SNI (**Kecil** &lt;50g, **Sedang** 50–60g, **Besar** &gt;60g)
 * **Auditor Mutu AI & Konsultasi SNI (Google Gemini)**:
   - Halaman tanya-jawab cerdas seputar regulasi SNI 3926:2023.
   - Dilengkapi jendela modal **`[ ℹ️ Info & Standar ]`** yang memuat seluruh tabel acuan SNI, pilar anti-halusinasi, dan arsitektur model.
   - Modal **`[ 🔑 Setel API Key ]`** untuk menyimpan Google Gemini API Key secara lokal (`localStorage`).
   - Fitur toggle **"Kaitkan Data Telur"** untuk beralih antara Mode Bebas dan Mode Audit Telur Aktif.
 * **Telemetri Aktuator Konveyor**:
-  - Status Gate 1 (Solenoid Piston Mutu I)
-  - Status Gate 2 (Solenoid Piston Mutu II)
-  - Status Reject Ejector (Afkir Mutu III)
+  - Status Gate 1 (Grade A / Mutu I)
+  - Status Gate 2 (Grade B / Mutu II)
+  - Status Gate 3 / Reject Ejector (Grade C / Reject)
 
 ---
 

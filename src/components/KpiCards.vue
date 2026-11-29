@@ -46,7 +46,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Solenoid 1 (Ritel Segar)</span>
+        <span class="kpi-subtext">Gate 1 (Grade A / Ritel Segar)</span>
         <span class="status-tag tag-success">Mutu I SNI</span>
       </div>
     </div>
@@ -69,7 +69,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Solenoid 2 (Industri Pangan)</span>
+        <span class="kpi-subtext">Gate 2 (Grade B / Komersial)</span>
         <span class="status-tag tag-blue">Mutu II SNI</span>
       </div>
     </div>
@@ -77,7 +77,7 @@
     <!-- Card 4: Reject / Cacat -->
     <div class="kpi-card reject-card">
       <div class="kpi-header">
-        <span class="kpi-label">REJECT / CACAT</span>
+        <span class="kpi-label">GRADE C (REJECT)</span>
         <div class="kpi-icon-circle reject-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
@@ -93,7 +93,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Pneumatik (Karantina Afkir)</span>
+        <span class="kpi-subtext">Gate 3 / Reject (Mutu III &amp; Afkir)</span>
         <span class="status-tag tag-red">Kapasitas: {{ rejectCapacity }}%</span>
       </div>
     </div>

@@ -75,7 +75,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
               </svg>
-              <span>{{ eggData.actuator || 'Gate 1 → Ritel Mutu I' }}</span>
+              <span>{{ eggData.actuator || 'Gate 1 → Grade A (Mutu I)' }}</span>
               <span class="time">{{ eggData.triggerTime || '135ms' }}</span>
             </div>
           </div>
@@ -96,7 +96,7 @@
               </div>
               <div class="info">
                 <div class="label">AI Confidence</div>
-                <div class="grade" :class="gradeClass">{{ eggData.gradeLabel || 'Mutu Prima' }}</div>
+                <div class="grade" :class="gradeClass">{{ eggData.gradeLabel || 'Grade A (Mutu I)' }}</div>
                 <div class="yolo">YOLOv8-seg: {{ eggData.yoloProbability || 0.984 }}</div>
               </div>
             </div>
@@ -269,9 +269,9 @@ const formattedHaugh = computed(() => {
 
 const sniActions = computed(() => {
   const g = gradeClass.value
-  if (g === 'a') return ['Kemasan Ritel Resmi', 'Simpan ≤ 30°C', 'Konsumsi Langsung', 'Label SNI']
-  if (g === 'b') return ['Industri Pangan', 'Sanitasi Kering', 'Distribusi Cepat', 'Noda ≤ 1/32']
-  return ['Karantina Afkir', 'Tidak Edar', 'Risiko Patogen', 'Pemusnahan']
+  if (g === 'a') return ['Grade A (Mutu I)', 'Kemasan Aman (Pasal 8)', 'Label 9 Item (Pasal 9)', 'Simpan ≤30°C / RH ≤90%']
+  if (g === 'b') return ['Grade B (Mutu II)', 'Sanitasi Kering', 'Noda ≤ 1/32', 'SI Normal 72-76%']
+  return ['Grade C (Reject)', 'Mutu III SNI / Afkir', 'Risiko Patogen', 'Pisahkan dari Grade A/B']
 })
 
 // Gemini AI Recommendation
@@ -283,7 +283,7 @@ async function fetchGeminiRecommendation() {
   
   try {
     // Build prompt based on egg metrics
-    const prompt = `Sebagai ahli keamanan pangan SNI 3926:2023, analisis telur dengan data berikut:
+    const prompt = `Sebagai ahli keamanan pangan SNI 3926:2023 (sistem 3 jalur: Grade A = Mutu I, Grade B = Mutu II, Grade C = Reject yang mencakup Mutu III SNI & telur retak), analisis telur dengan data berikut:
 - ID: ${props.eggData.eggId || '#EGG-XXXX'}
 - Grade: ${props.eggData.grade || 'GRADE A'}
 - Shape Index: ${props.eggData.shapeIndex || 74.05}%
@@ -292,7 +292,7 @@ async function fetchGeminiRecommendation() {
 - Deteksi Cacat: ${props.eggData.yoloDefectClass || 'Tidak Ada'}
 - Confidence Score: ${props.eggData.confidence || 98.4}%
 
-Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) analisis kesegaran, (2) instruksi penyimpanan optimal, dan (3) jalur distribusi yang sesuai.`
+Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) analisis mutu berdasar SNI 3926:2023, (2) instruksi penyimpanan optimal sesuai Pasal 10 (suhu ruang maks 30°C, RH maks 90%), dan (3) jalur sortir yang sesuai.`
 
     // Replace with your actual Gemini API endpoint
     // Example: https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
@@ -326,11 +326,11 @@ Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) analisis kesegara
     // Fallback recommendation based on grade
     const g = gradeClass.value
     if (g === 'a') {
-      geminiRecommendation.value = 'Telur berkualitas prima dengan kesegaran optimal. Simpan pada suhu ≤30°C untuk mempertahankan mutu. Cocok untuk kemasan ritel resmi dan konsumsi langsung.'
+      geminiRecommendation.value = 'Telur masuk Grade A (Mutu I SNI 3926:2023) dengan kerabang utuh bersih dan Shape Index Normal (72–76%). Simpan pada suhu ruang maks 30°C dan kelembaban maks 90% (Pasal 10), lalu kemas berlabel lengkap (Pasal 8–9).'
     } else if (g === 'b') {
-      geminiRecommendation.value = 'Telur masih layak konsumsi dengan catatan toleransi minor. Prioritaskan sanitasi kering dan distribusi cepat. Sesuai untuk industri pangan olahan.'
+      geminiRecommendation.value = 'Telur masuk Grade B (Mutu II SNI 3926:2023) dengan kerabang utuh, bentuk Normal (72–76%), dan sedikit noda maks 1/32 tanpa kotoran. Lakukan sanitasi kering dan simpan pada suhu ruang maks 30°C.'
     } else {
-      geminiRecommendation.value = 'Telur tidak memenuhi standar SNI. Karantina segera dan tidak boleh diedarkan untuk konsumsi. Risiko kontaminasi patogen tinggi.'
+      geminiRecommendation.value = 'Telur masuk Grade C (Reject) karena kerabang retak, noda melebihi batas Mutu II, atau bentuk abnormal (Mutu III SNI). Pisahkan dari jalur konsumsi utama karena risiko cemaran Salmonella spp.'
     }
   } finally {
     isLoadingGemini.value = false

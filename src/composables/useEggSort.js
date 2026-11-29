@@ -98,11 +98,11 @@ export function useEggSort() {
   const currentEgg = ref({
     eggId: '#EGG-1428',
     grade: 'GRADE A',
-    gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
+    gradeLabel: 'GRADE A (MUTU I): KONSUMSI SEGAR / PRIMA',
     confidence: 98.42,
     yoloProbability: 0.984,
-    actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-    sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel. Simpan suhu ruang ≤ 30°C (Pasal 10).',
+    actuator: 'Gate 1 (Solenoid Piston → Jalur Grade A / Mutu I)',
+    sniAction: 'Memenuhi syarat Mutu I SNI 3926:2023 Tabel 1. Kemas agar tidak rusak (Pasal 8), cantumkan 9 informasi label wajib (Pasal 9), simpan suhu ruang maks 30°C & RH maks 90% (Pasal 10).',
     triggerTime: '135ms',
     yoloDefectClass: 'Nihil',
     yoloDefectScore: 0.01,
@@ -116,18 +116,18 @@ export function useEggSort() {
     shellIntegrity: 'Bersih',
     shellIntegritySub: 'Utuh, Halus, Tebal, Bebas Noda (SNI 3926:2023 Tabel 1)',
     internalHaugh: 'HU - 82',
-    internalHaughSub: 'Kualitas Segar Mutu I / Kuning Telur di Tengah',
+    internalHaughSub: 'Kualitas Grade A (Mutu I SNI)',
     imageUrl: null,
     detections: [],
     criteria: [
       {
         title: 'Keutuhan & Kebersihan Kerabang',
-        desc: 'Cangkang utuh & bersih tanpa retak (YOLOv8-seg Score 0.01 < ambang 0.25 - SNI Tabel 1)',
+        desc: 'Cangkang utuh & bersih tanpa retak maupun noda (SNI 3926:2023 Tabel 1)',
         passed: true
       },
       {
         title: 'Indeks Bentuk (SI 72% - 76%)',
-        desc: 'Nilai Shape Index 74.05% berada tepat dalam standar mutu SNI (72% - 76%)',
+        desc: 'Nilai Shape Index 74.05% berada tepat dalam rentang Normal SNI (72% - 76%)',
         passed: true
       },
       {
@@ -149,7 +149,7 @@ export function useEggSort() {
       defectDetection: '✔ Nihil (0.01)',
       defectType: 'good',
       finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
+      actuator: 'Gate 1 → Grade A (Mutu I)'
     },
     {
       time: '10:42:16',
@@ -160,18 +160,18 @@ export function useEggSort() {
       defectDetection: '✔ Nihil (0.01)',
       defectType: 'good',
       finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
+      actuator: 'Gate 1 → Grade A (Mutu I)'
     },
     {
       time: '10:42:14',
       eggId: '#EGG-1426',
-      dimensions: '62.1 × 42.0 mm',
-      shapeIndex: '67.63%',
+      dimensions: '57.8 × 42.8 mm',
+      shapeIndex: '74.05%',
       meanBrightness: '134.0',
-      defectDetection: '⊘ SI Lonjong',
+      defectDetection: '⊘ Sedikit Noda (≤1/32)',
       defectType: 'dirt',
       finalGrade: 'GRADE B',
-      actuator: 'Gate 2 → Bin B'
+      actuator: 'Gate 2 → Grade B (Mutu II)'
     },
     {
       time: '10:42:12',
@@ -182,7 +182,7 @@ export function useEggSort() {
       defectDetection: '⚠ Retak Mikro (0.89)',
       defectType: 'cracked',
       finalGrade: 'REJECT',
-      actuator: 'Reject Ejector → Akhir'
+      actuator: 'Gate 3 → Grade C (Reject)'
     },
     {
       time: '10:42:10',
@@ -193,7 +193,7 @@ export function useEggSort() {
       defectDetection: '✔ Nihil (0.01)',
       defectType: 'good',
       finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
+      actuator: 'Gate 1 → Grade A (Mutu I)'
     }
   ])
 
@@ -352,19 +352,19 @@ export function useEggSort() {
       }
 
       let mappedGrade = 'GRADE A'
-      let mappedLabel = 'LAYAK KONSUMSI / PRIMA'
+      let mappedLabel = 'GRADE A (MUTU I SNI 3926:2023)'
 
       if (code === 'MUTU_I') {
         mappedGrade = 'GRADE A'
-        mappedLabel = 'MUTU I / PRIMA (SNI 3926:2023)'
+        mappedLabel = 'GRADE A (MUTU I SNI 3926:2023)'
         gradeACount.value += 1
       } else if (code === 'MUTU_II') {
         mappedGrade = 'GRADE B'
-        mappedLabel = 'MUTU II / KOMERSIAL'
+        mappedLabel = 'GRADE B (MUTU II SNI 3926:2023)'
         gradeBCount.value += 1
       } else {
         mappedGrade = 'REJECT'
-        mappedLabel = 'MUTU III / REJECT'
+        mappedLabel = 'GRADE C / REJECT (MUTU III SNI & AFKIR)'
         rejectCount.value += 1
         rejectCapacity.value = Math.min(100, rejectCapacity.value + 1)
       }
@@ -386,55 +386,55 @@ export function useEggSort() {
         eggId: eggIdStr,
         grade: mappedGrade,
         gradeLabel: mappedGrade === 'GRADE A'
-          ? 'MUTU I: KONSUMSI SEGAR / SUPER'
+          ? 'GRADE A (MUTU I): KONSUMSI SEGAR / PRIMA'
           : (mappedGrade === 'GRADE B'
-            ? 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN'
-            : 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK'),
+            ? 'GRADE B (MUTU II): KONSUMSI REGULER / INDUSTRI'
+            : 'GRADE C (REJECT): MUTU III SNI / CACAT KERABANG'),
         confidence: confScore,
         yoloProbability: summary.confidence || 0.98,
         actuator: decision.hardware_sorting_action || (
           mappedGrade === 'GRADE A'
-            ? 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)'
+            ? 'Gate 1 (Solenoid Piston → Jalur Grade A / Mutu I)'
             : (mappedGrade === 'GRADE B'
-              ? 'Gate 2 (Solenoid Piston → Jalur Industri Pangan Mutu II)'
-              : 'Reject Ejector (Pneumatik → Penampung Karantina Afkir)')
+              ? 'Gate 2 (Solenoid Piston → Jalur Grade B / Mutu II)'
+              : 'Gate 3 / Reject Ejector → Wadah Grade C (Reject)')
         ),
         sniAction: mappedGrade === 'GRADE A'
-          ? 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan pada suhu ruang ≤ 30°C (Pasal 10).'
+          ? 'Memenuhi syarat Mutu I SNI 3926:2023 Tabel 1. Kemas agar tidak rusak (Pasal 8), cantumkan 9 item label wajib (Pasal 9), dan simpan suhu ruang maks 30°C & RH maks 90% (Pasal 10).'
           : (mappedGrade === 'GRADE B'
-            ? 'Lolos konsumsi reguler & bahan baku industri pangan (bakery/mie). Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan perputaran cepat.'
-            : 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang tidak utuh rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.'),
+            ? 'Memenuhi syarat Mutu II SNI 3926:2023 Tabel 1 (utuh, SI Normal 72-76%, sedikit noda ≤ 1/32 tanpa kotoran). Bersihkan kering, kemas & beri label sesuai Pasal 8–9.'
+            : 'Tidak memenuhi syarat Grade A/B (kerabang retak, noda > 1/32, atau bentuk abnormal kategori Mutu III SNI). Dialihkan ke jalur Grade C (Reject) karena risiko cemaran Salmonella spp.'),
         triggerTime: `${res.clientLatencyMs || 15}ms`,
         yoloDefectClass: dominantDefect,
         yoloDefectScore: summary.confidence || 0.01,
-        length: geo.length_mm || 56.5,
-        lengthPx: Math.round((geo.length_mm || 56.5) * 7.1),
-        width: geo.width_mm || 43.2,
-        widthPx: Math.round((geo.width_mm || 43.2) * 7.1),
-        shapeIndex: geo.esi_percentage || 76.5,
+        length: geo.length_mm || 58.2,
+        lengthPx: Math.round((geo.length_mm || 58.2) * 7.1),
+        width: geo.width_mm || 43.1,
+        widthPx: Math.round((geo.width_mm || 43.1) * 7.1),
+        shapeIndex: geo.esi_percentage || 74.0,
         meanBrightness: 142.0,
         airDepthCm: 0.35,
         shellIntegrity: dominantDefect === 'good' ? 'Bersih & Utuh' : (dominantDefect === 'dirt' ? 'Noda Cangkang' : 'Retak Cangkang'),
         shellIntegritySub: summary.notes || decision.reason || 'Kondisi kerabang normal',
         internalHaugh: mappedGrade === 'GRADE A' ? 'HU - 84' : (mappedGrade === 'GRADE B' ? 'HU - 72' : 'HU - 52'),
-        internalHaughSub: mappedGrade === 'GRADE A' ? 'Kualitas Segar AA' : (mappedGrade === 'GRADE B' ? 'Kualitas Mutu II' : 'Tidak Layak Konsumsi'),
+        internalHaughSub: mappedGrade === 'GRADE A' ? 'Kualitas Grade A / Mutu I' : (mappedGrade === 'GRADE B' ? 'Kualitas Grade B / Mutu II' : 'Grade C / Reject'),
         imageUrl: previewUrl || (files instanceof File ? URL.createObjectURL(files) : null),
         detections: detections,
         criteria: [
           {
-            title: 'Keutuhan Cangkang (YOLOv8-seg)',
+            title: 'Keutuhan & Kebersihan Cangkang (YOLOv8-seg)',
             desc: summary.notes || `Deteksi: ${dominantDefect.toUpperCase()} (${confScore}%)`,
             passed: dominantDefect === 'good'
           },
           {
             title: 'Geometri Bentuk (OpenCV)',
             desc: `Dimensi ${geo.length_mm} × ${geo.width_mm} mm (SI: ${geo.esi_percentage}% - ${geo.shape_status || 'Normal'})`,
-            passed: (geo.esi_percentage >= 72 && geo.esi_percentage <= 80)
+            passed: (geo.esi_percentage >= 72 && geo.esi_percentage <= 76)
           },
           {
             title: 'Keputusan Mutu SNI 3926:2023',
             desc: decision.reason || 'Evaluasi standar SNI terpenuhi.',
-            passed: (code !== 'MUTU_III')
+            passed: (code === 'MUTU_I' || code === 'MUTU_II')
           }
         ]
       }
@@ -443,10 +443,10 @@ export function useEggSort() {
       scanLogs.value.unshift({
         time: timeStr,
         eggId: eggIdStr,
-        dimensions: `${geo.length_mm || 56.5} × ${geo.width_mm || 43.2} mm`,
-        shapeIndex: `${geo.esi_percentage || 76.5}%`,
+        dimensions: `${geo.length_mm || 58.2} × ${geo.width_mm || 43.1} mm`,
+        shapeIndex: `${geo.esi_percentage || 74.0}%`,
         meanBrightness: '142.0',
-        defectDetection: dominantDefect === 'good' ? '✔ Utuh (0.01)' : (dominantDefect === 'dirt' ? `⊘ Kotor (${confScore}%)` : `⚠ Retak (${confScore}%)`),
+        defectDetection: dominantDefect === 'good' ? '✔ Utuh (0.01)' : (dominantDefect === 'dirt' ? `⊘ Noda (${confScore}%)` : `⚠ Retak (${confScore}%)`),
         defectType: dominantDefect,
         finalGrade: mappedGrade,
         actuator: decision.hardware_sorting_action || mappedGrade
@@ -464,7 +464,7 @@ export function useEggSort() {
       return res
     } catch (err) {
       console.error('[EggApi Error]:', err)
-      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_api.py'}`)
+      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_flask.py'}`)
       throw err
     } finally {
       apiLoading.value = false
@@ -479,72 +479,72 @@ export function useEggSort() {
   const sampleVariations = [
     {
       grade: 'GRADE A',
-      gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
+      gradeLabel: 'GRADE A (MUTU I): KONSUMSI SEGAR / PRIMA',
       conf: 98.7,
       yolo: 0.987,
-      actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-      actuatorTable: 'Gate 1 → Ritel Mutu I',
-      sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan suhu ruang ≤ 30°C / kelembaban ≤ 90% (Pasal 10).',
+      actuator: 'Gate 1 (Solenoid Piston → Jalur Grade A / Mutu I)',
+      actuatorTable: 'Gate 1 → Grade A (Mutu I)',
+      sniAction: 'Memenuhi syarat Mutu I SNI 3926:2023 Tabel 1. Kemas agar tidak rusak (Pasal 8), cantumkan 9 item label wajib (Pasal 9), simpan suhu ruang maks 30°C & RH maks 90% (Pasal 10).',
       defectDetection: '✔ Nihil (0.01)',
       defectType: 'good',
-      lengthRange: [57.0, 59.5],
-      widthRange: [42.5, 44.0],
+      lengthRange: [57.2, 58.8],
+      widthRange: [42.5, 43.5],
       brightnessRange: [138, 146],
       airDepth: 0.3,
       haugh: 'HU - 84',
       passed: [true, true, true],
       c1: 'Cangkang utuh, bersih, bebas noda & retakan (SNI 3926:2023 Tabel 1)',
-      c2: 'Nilai Shape Index normal dalam rentang SNI (72% - 76%)',
+      c2: 'Nilai Shape Index Normal dalam rentang SNI (72% - 76%)',
       c3: 'Kantung udara < 0.5 cm (sangat segar), kuning telur bulat di tengah'
     },
     {
       grade: 'GRADE A',
-      gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
+      gradeLabel: 'GRADE A (MUTU I): KONSUMSI SEGAR / PRIMA',
       conf: 97.9,
       yolo: 0.979,
-      actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-      actuatorTable: 'Gate 1 → Ritel Mutu I',
-      sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan suhu ruang ≤ 30°C / kelembaban ≤ 90% (Pasal 10).',
+      actuator: 'Gate 1 (Solenoid Piston → Jalur Grade A / Mutu I)',
+      actuatorTable: 'Gate 1 → Grade A (Mutu I)',
+      sniAction: 'Memenuhi syarat Mutu I SNI 3926:2023 Tabel 1. Kemas agar tidak rusak (Pasal 8), cantumkan 9 item label wajib (Pasal 9), simpan suhu ruang maks 30°C & RH maks 90% (Pasal 10).',
       defectDetection: '✔ Nihil (0.02)',
       defectType: 'good',
-      lengthRange: [56.8, 58.8],
-      widthRange: [42.8, 43.8],
+      lengthRange: [57.2, 58.6],
+      widthRange: [42.5, 43.4],
       brightnessRange: [140, 148],
       airDepth: 0.35,
       haugh: 'HU - 81',
       passed: [true, true, true],
       c1: 'Cangkang utuh, halus, tebal, bebas noda asing (SNI 3926:2023 Tabel 1)',
-      c2: 'Proporsi lebar terhadap panjang elips ideal sesuai SNI (72% - 76%)',
+      c2: 'Proporsi lebar terhadap panjang elips Normal sesuai SNI (72% - 76%)',
       c3: 'Kantung udara 0.35 cm tetap di tempat, bebas bercak darah'
     },
     {
       grade: 'GRADE B',
-      gradeLabel: 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN',
+      gradeLabel: 'GRADE B (MUTU II): KONSUMSI REGULER / INDUSTRI',
       conf: 94.2,
       yolo: 0.942,
-      actuator: 'Gate 2 (Solenoid Piston → Jalur Industri Pangan Mutu II)',
-      actuatorTable: 'Gate 2 → Industri Mutu II',
-      sniAction: 'Lolos konsumsi reguler & bahan baku industri pangan/bakery. Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan distribusi cepat.',
-      defectDetection: '⊘ Noda Cangkang Ringan (0.28)',
+      actuator: 'Gate 2 (Solenoid Piston → Jalur Grade B / Mutu II)',
+      actuatorTable: 'Gate 2 → Grade B (Mutu II)',
+      sniAction: 'Memenuhi syarat Mutu II SNI 3926:2023 Tabel 1 (utuh, SI Normal 72-76%, sedikit noda maks 1/32 tanpa kotoran). Gunakan pembersihan kering dan kemas sesuai Pasal 8–9.',
+      defectDetection: '⊘ Sedikit Noda ≤1/32 (0.28)',
       defectType: 'dirt',
-      lengthRange: [59.0, 62.5],
-      widthRange: [41.0, 42.5],
+      lengthRange: [57.2, 58.8],
+      widthRange: [42.5, 43.5],
       brightnessRange: [130, 137],
       airDepth: 0.65,
       haugh: 'HU - 71',
       passed: [false, true, true],
-      c1: 'Terdapat noda ringan cangkang (toleransi ≤ 1/32 permukaan kerabang SNI Tabel 1)',
-      c2: 'Bentuk cangkang normal / toleransi komersial',
+      c1: 'Terdapat sedikit noda ringan (maks. 1/32 luas permukaan kerabang SNI Tabel 1)',
+      c2: 'Nilai Shape Index Normal SNI (72% - 76%) sesuai syarat Mutu II',
       c3: 'Kantung udara 0.5 - 0.9 cm (memenuhi syarat Mutu II SNI 3926:2023)'
     },
     {
       grade: 'REJECT',
-      gradeLabel: 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK',
+      gradeLabel: 'GRADE C (REJECT): MUTU III SNI / CACAT KERABANG',
       conf: 99.1,
       yolo: 0.991,
-      actuator: 'Reject Ejector (Pneumatik → Penampung Karantina Afkir)',
-      actuatorTable: 'Reject Ejector → Karantina',
-      sniAction: 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang retak rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.',
+      actuator: 'Gate 3 / Reject Ejector → Wadah Grade C (Reject)',
+      actuatorTable: 'Gate 3 → Grade C (Reject)',
+      sniAction: 'Tidak memenuhi syarat Grade A/B (kerabang retak, noda > 1/32, atau bentuk abnormal Mutu III SNI). Dialihkan ke jalur Grade C (Reject) karena risiko cemaran Salmonella spp.',
       defectDetection: '⚠ Retakan Rambut (0.91)',
       defectType: 'cracked',
       lengthRange: [53.5, 56.0],
@@ -554,8 +554,8 @@ export function useEggSort() {
       haugh: 'HU - 54',
       passed: [false, false, false],
       c1: 'Cangkang retak / tidak utuh (melanggar syarat keutuhan seluruh mutu SNI Tabel 1)',
-      c2: 'Kantung udara > 0.9 cm / melebihi batas kesegaran konsumsi',
-      c3: 'Kekeruhan candling tinggi / risiko kontaminasi mikroba patogen'
+      c2: 'Kantung udara > 0.9 cm / di luar syarat Grade A dan Grade B',
+      c3: 'Risiko kontaminasi mikroba patogen Salmonella spp. pada kerabang retak'
     }
   ]
 
@@ -604,9 +604,9 @@ export function useEggSort() {
       meanBrightness: bright,
       airDepthCm: chosen.airDepth,
       shellIntegrity: chosen.grade === 'GRADE A' ? 'Bersih' : (chosen.grade === 'GRADE B' ? 'Sedikit Noda' : 'Retak'),
-      shellIntegritySub: chosen.grade === 'GRADE A' ? 'Tanpa Kerusakan / Normal' : (chosen.grade === 'GRADE B' ? 'Noda Ringan Cangkang' : 'Cacat Retak Kerabang'),
+      shellIntegritySub: chosen.grade === 'GRADE A' ? 'Utuh & Bersih (Mutu I SNI)' : (chosen.grade === 'GRADE B' ? 'Sedikit Noda ≤ 1/32 (Mutu II SNI)' : 'Grade C (Reject / Afkir)'),
       internalHaugh: chosen.haugh,
-      internalHaughSub: chosen.grade === 'GRADE A' ? 'Kualitas Segar AA / Transparan' : (chosen.grade === 'GRADE B' ? 'Kualitas Mutu II / Konsumsi' : 'Tidak Layak Konsumsi'),
+      internalHaughSub: chosen.grade === 'GRADE A' ? 'Kualitas Grade A / Mutu I' : (chosen.grade === 'GRADE B' ? 'Kualitas Grade B / Mutu II' : 'Grade C / Reject'),
       imageUrl: null,
       detections: [],
       criteria: [

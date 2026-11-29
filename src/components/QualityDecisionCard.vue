@@ -61,7 +61,9 @@
         </svg>
       </div>
       <div class="actuator-text-box">
-        <div class="actuator-label">Routing Aktuator: Gate 1</div>
+        <div class="actuator-label">
+          Routing Aktuator: {{ currentEgg.grade === 'GRADE A' ? 'Gate 1' : (currentEgg.grade === 'GRADE B' ? 'Gate 2' : 'Gate 3 / Reject Ejector') }}
+        </div>
         <div class="actuator-detail">{{ currentEgg.actuator }}</div>
       </div>
       <div class="trig-time-badge">

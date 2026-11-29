@@ -60,8 +60,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE A</span>
-            <span class="kpi-sub-label">(SUPER)</span>
+            <span class="kpi-title-text">GRADE A (MUTU I SNI)</span>
+            <span class="kpi-sub-label">(PRIMA)</span>
           </div>
           <span class="badge-optimal">OPTIMAL</span>
         </div>
@@ -70,7 +70,7 @@
           <span class="kpi-pct-text text-green">{{ gradeAPct }}%</span>
         </div>
         <div class="kpi-box-footer">
-          <span class="kpi-footer-note">Standar Ekspor &amp; Supermarket (HU ≥ 72)</span>
+          <span class="kpi-footer-note">Ritel Segar &amp; Utuh Bersih (SI 72–76%)</span>
         </div>
       </div>
 
@@ -78,8 +78,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE B</span>
-            <span class="kpi-sub-label">(STANDAR)</span>
+            <span class="kpi-title-text">GRADE B (MUTU II SNI)</span>
+            <span class="kpi-sub-label">(KOMERSIAL)</span>
           </div>
           <span class="badge-konsumsi">KONSUMSI</span>
         </div>
@@ -88,14 +88,14 @@
           <span class="kpi-pct-text text-blue">{{ gradeBPct }}%</span>
         </div>
         <div class="kpi-box-footer">
-          <span class="kpi-footer-note">Pasar Lokal &amp; Industri Olahan (HU 60-71)</span>
+          <span class="kpi-footer-note">Utuh, SI Normal, Noda ≤ 1/32 (Gate 2)</span>
         </div>
       </div>
 
       <!-- Card 4: Rasio Reject / Afkir -->
       <div class="kpi-box">
         <div class="kpi-box-header">
-          <span class="kpi-title-text">RASIO REJECT / AFKIR</span>
+          <span class="kpi-title-text">GRADE C (REJECT / AFKIR)</span>
           <span class="badge-reject">EJECT ACTUATED</span>
         </div>
         <div class="kpi-box-body">
@@ -618,12 +618,12 @@ const rawData = ref([
     time: '09:41:59',
     date: '24/10/2024',
     day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 61.2, widthMm: 41.5, lengthPx: 459, widthPx: 311,
-    shapeIndex: 1.47, siStatus: 'Lonjong', siStatusClass: 'chip-lonjong',
+    tagType: 'dirt',
+    tagLabel: 'STAIN',
+    lengthMm: 57.5, widthMm: 43.2, lengthPx: 431, widthPx: 324,
+    shapeIndex: 1.33, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
     brightness: 162, brightArrow: '▲', brightArrowClass: 'arrow-blue',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 97.9%', shellColorClass: 'text-green',
+    shellTitle: 'Noda Ringan', shellSub: 'Noda ≤ 1/32 (97.9%)', shellColorClass: 'text-blue',
     interiorTitle: 'Standar B (HU-68)', interiorSub: 'Kantung 4.5mm', interiorIsReject: false,
     grade: 'Grade B', gradeClass: 'grade-b'
   },
@@ -694,13 +694,13 @@ const rawData = ref([
     date: '24/10/2024',
     day: 24, month: 9, year: 2024,
     tagType: 'yolo',
-    tagLabel: 'YOLO',
+    tagLabel: 'MUTU III',
     lengthMm: 56.0, widthMm: 43.8, lengthPx: 420, widthPx: 328,
     shapeIndex: 1.27, siStatus: 'Bulat', siStatusClass: 'chip-bulat',
-    brightness: 169, brightArrow: '▲', brightArrowClass: 'arrow-blue',
-    shellTitle: 'Cangkang Kasar', shellSub: 'Conf: 89.2%', shellColorClass: 'text-blue',
-    interiorTitle: 'Standar B (HU-69)', interiorSub: 'Kantung 4.2mm', interiorIsReject: false,
-    grade: 'Grade B', gradeClass: 'grade-b'
+    brightness: 169, brightArrow: '▲', brightArrowClass: 'arrow-red',
+    shellTitle: 'Cangkang Kasar', shellSub: 'Mutu III SNI → Reject', shellColorClass: 'text-red',
+    interiorTitle: 'Abnormal (SI >76%)', interiorSub: 'Pneumatic Eject', interiorIsReject: true,
+    grade: 'Reject', gradeClass: 'grade-reject'
   },
   {
     id: '#EGG-1420',

@@ -84,28 +84,28 @@ const handleOpenDetail = () => {
 
 const gradeThemeClass = computed(() => {
   const g = String(props.currentEgg?.grade || '').toUpperCase()
-  if (g.includes('GRADE A') || g.includes('MUTU I')) return 'theme-grade-a'
-  if (g.includes('GRADE B') || g.includes('MUTU II')) return 'theme-grade-b'
-  if (g.includes('REJECT') || g.includes('MUTU III') || g.includes('AFKIR')) return 'theme-grade-reject'
+  if (g.includes('GRADE A') || (g.includes('MUTU I') && !g.includes('MUTU II') && !g.includes('MUTU III'))) return 'theme-grade-a'
+  if (g.includes('GRADE B') || (g.includes('MUTU II') && !g.includes('MUTU III'))) return 'theme-grade-b'
+  if (g.includes('REJECT') || g.includes('GRADE C') || g.includes('MUTU III') || g.includes('AFKIR')) return 'theme-grade-reject'
   return 'theme-grade-a'
 })
 
 const displayGradeTitle = computed(() => {
   const g = String(props.currentEgg?.grade || '').toUpperCase()
-  if (g.includes('A') || g.includes('MUTU I')) return 'MUTU I (GRADE A)'
-  if (g.includes('B') || g.includes('MUTU II')) return 'MUTU II (GRADE B)'
-  return 'MUTU III (REJECT)'
+  if (g.includes('GRADE A') || (g.includes('MUTU I') && !g.includes('MUTU II') && !g.includes('MUTU III'))) return 'GRADE A (MUTU I)'
+  if (g.includes('GRADE B') || (g.includes('MUTU II') && !g.includes('MUTU III'))) return 'GRADE B (MUTU II)'
+  return 'GRADE C (REJECT)'
 })
 
 const displayGradeCaption = computed(() => {
   const g = String(props.currentEgg?.grade || '').toUpperCase()
-  if (g.includes('A') || g.includes('MUTU I')) {
+  if (g.includes('GRADE A') || (g.includes('MUTU I') && !g.includes('MUTU II') && !g.includes('MUTU III'))) {
     return 'Kerabang Utuh & Bersih, Bentuk Normal (SI 72-76%), Kantung Udara < 0.5 cm'
   }
-  if (g.includes('B') || g.includes('MUTU II')) {
-    return 'Kerabang Utuh, Toleransi Noda ≤ 1/32 Luas Permukaan, Kantung Udara 0.5 - 0.9 cm'
+  if (g.includes('GRADE B') || (g.includes('MUTU II') && !g.includes('MUTU III'))) {
+    return 'Kerabang Utuh, Bentuk Normal (SI 72-76%), Toleransi Noda ≤ 1/32 Luas Permukaan'
   }
-  return 'Kerabang Tidak Utuh (Retak/Cracked) / Melanggar Persyaratan Fisik Tabel 1 SNI'
+  return 'Kerabang Retak, Noda > 1/32, atau Bentuk Abnormal (Mutu III SNI → Grade C Reject)'
 })
 </script>
 

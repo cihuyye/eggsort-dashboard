@@ -103,75 +103,70 @@
         <div class="modal-body-scroll">
           <!-- TAB 1: STANDAR SNI 3926:2023 -->
           <div v-if="infoActiveTab === 'standar'" class="info-section">
-            <h4 class="section-title">Klasifikasi Mutu Kerabang Telur (Tabel 1 SNI 3926:2023)</h4>
+            <h4 class="section-title">Klasifikasi Mutu Sistem 3-Jalur Berbasis SNI 3926:2023 (Tabel 1)</h4>
             <div class="grade-cards-grid">
               <div class="grade-info-box box-grade-a">
                 <div class="box-header">
-                  <span class="grade-badge badge-a">Mutu I (Grade A)</span>
-                  <span class="grade-market">Konsumsi Segar / Ritel</span>
+                  <span class="grade-badge badge-a">Grade A (Mutu I SNI)</span>
+                  <span class="grade-market">Jalur Gate 1 / Ritel Prima</span>
                 </div>
                 <ul class="grade-specs-list">
-                  <li><strong>Kerabang:</strong> Utuh, halus, bebas dari retak dan noda kotoran/feses.</li>
-                  <li><strong>Indeks Bentuk (ESI):</strong> Proporsional normal antara 72% – 76%.</li>
-                  <li><strong>Aksi Mekanik:</strong> Gate 1 mengarahkan ke konveyor baki kemasan ritel.</li>
+                  <li><strong>Kerabang:</strong> Utuh, halus, tebal, dan bersih bebas noda maupun kotoran.</li>
+                  <li><strong>Indeks Bentuk (ESI):</strong> Normal proporsional antara 72% – 76%.</li>
+                  <li><strong>Aksi Mekanik:</strong> Gate 1 mengarahkan ke wadah Grade A (Mutu I).</li>
                 </ul>
               </div>
 
               <div class="grade-info-box box-grade-b">
                 <div class="box-header">
-                  <span class="grade-badge badge-b">Mutu II (Grade B)</span>
-                  <span class="grade-market">Industri Olahan Pangan</span>
+                  <span class="grade-badge badge-b">Grade B (Mutu II SNI)</span>
+                  <span class="grade-market">Jalur Gate 2 / Komersial</span>
                 </div>
                 <ul class="grade-specs-list">
-                  <li><strong>Kerabang:</strong> Utuh, toleransi noda kotoran ringan ≤ 1/32 (≤ 3.125%) luas cangkang.</li>
-                  <li><strong>Indeks Bentuk (ESI):</strong> Agak lonjong (&lt;72%) atau agak bulat (&gt;76%).</li>
-                  <li><strong>Aksi Mekanik:</strong> Gate 2 mengarahkan ke wadah bahan baku bakery/mie.</li>
+                  <li><strong>Kerabang:</strong> Utuh, halus, sedikit noda maks. 1/32 (≤ 3,125%) tanpa kotoran.</li>
+                  <li><strong>Indeks Bentuk (ESI):</strong> Tetap Normal pada rentang 72% – 76% (SNI Tabel 1).</li>
+                  <li><strong>Aksi Mekanik:</strong> Gate 2 mengarahkan ke wadah Grade B (Mutu II).</li>
                 </ul>
               </div>
 
               <div class="grade-info-box box-grade-c">
                 <div class="box-header">
-                  <span class="grade-badge badge-c">Mutu III (Reject / Afkir)</span>
-                  <span class="grade-market">Karantina Pangan</span>
+                  <span class="grade-badge badge-c">Grade C (Reject — Mutu III SNI &amp; Afkir)</span>
+                  <span class="grade-market">Jalur Gate 3 / Reject</span>
                 </div>
                 <ul class="grade-specs-list">
-                  <li><strong>Kerabang:</strong> Retak (hairline / pecah) atau noda kotoran parah &gt; 1/16 (&gt; 6.25%).</li>
-                  <li><strong>Bahaya Pangan:</strong> Risiko tinggi cemaran bakteri <em>Salmonella sp.</em></li>
-                  <li><strong>Aksi Mekanik:</strong> Piston Reject segera mengafkirkan telur dari jalur konsumsi.</li>
+                  <li><strong>Kerabang:</strong> Retak/tidak utuh, noda &gt; 1/32 (&gt; 3,125%), atau ditemukan kotoran.</li>
+                  <li><strong>Indeks Bentuk (ESI):</strong> Abnormal (&lt;72% atau &gt;76%, masuk Mutu III SNI).</li>
+                  <li><strong>Aksi Mekanik:</strong> Gate 3 / Reject Ejector mengalihkan ke jalur Grade C (Reject).</li>
                 </ul>
               </div>
             </div>
 
-            <h4 class="section-title mt-4">Klasifikasi Bobot Telur (Tabel 2 SNI 3926:2023)</h4>
+            <h4 class="section-title mt-4">Klasifikasi Bobot Telur (Pasal 4.2 SNI 3926:2023 — 3 Kategori Resmi)</h4>
             <div class="weight-table-wrap">
               <table class="simple-table">
                 <thead>
                   <tr>
                     <th>Kategori Ukuran</th>
                     <th>Bobot per Butir</th>
-                    <th>Peruntukan Kemasan</th>
+                    <th>Acuan Resmi Pasal 4.2</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Sangat Besar (Jumbo)</strong></td>
-                    <td>&gt; 60 gram</td>
-                    <td>Baki Khusus Ukuran Jumbo</td>
-                  </tr>
-                  <tr>
                     <td><strong>Besar</strong></td>
-                    <td>55 – 60 gram</td>
-                    <td>Wadah Ritel Standar Premium</td>
+                    <td>&gt; 60 gram</td>
+                    <td>Pasal 4.2.c SNI 3926:2023</td>
                   </tr>
                   <tr>
                     <td><strong>Sedang</strong></td>
-                    <td>50 – 54.9 gram</td>
-                    <td>Wadah Ritel Standar Umum</td>
+                    <td>50 – 60 gram</td>
+                    <td>Pasal 4.2.b SNI 3926:2023 (50 g s/d 60 g)</td>
                   </tr>
                   <tr>
                     <td><strong>Kecil</strong></td>
                     <td>&lt; 50 gram</td>
-                    <td>Industri Olahan / Kemasan Ekonomis</td>
+                    <td>Pasal 4.2.a SNI 3926:2023</td>
                   </tr>
                 </tbody>
               </table>
@@ -540,7 +535,7 @@ const initialGreeting = {
   role: 'assistant',
   content: `Halo! Saya adalah **Auditor Mutu AI** berbasis standar **SNI 3926:2023** dan Google Gemini.
 
-Silakan ajukan pertanyaan seputar kriteria mutu cangkang (Mutu I, II, III), toleransi noda kotoran, bahaya cangkang retak, rumus Indeks Bentuk (ESI), atau audit telur yang sedang diinspeksi.`,
+Silakan ajukan pertanyaan seputar kriteria sortir 3 jalur (**Grade A / Mutu I**, **Grade B / Mutu II**, dan **Grade C / Reject** yang mencakup Mutu III SNI &amp; telur retak), toleransi noda, rumus Indeks Bentuk (ESI 72%–76%), bobot (Pasal 4.2), atau audit telur yang sedang diinspeksi.`,
   time: getNowTime(),
   isWarning: false
 }
@@ -555,8 +550,8 @@ const hasValidEgg = computed(() => {
 // Class pill grade untuk context bar
 const gradePillClass = computed(() => {
   const g = (props.currentEgg.grade || '').toUpperCase()
-  if (g.includes('A') || (g.includes('I') && !g.includes('II') && !g.includes('III'))) return 'pill-grade-a'
-  if (g.includes('B') || g.includes('II')) return 'pill-grade-b'
+  if (g.includes('GRADE A') || (g.includes('MUTU I') && !g.includes('MUTU II') && !g.includes('MUTU III'))) return 'pill-grade-a'
+  if (g.includes('GRADE B') || (g.includes('MUTU II') && !g.includes('MUTU III'))) return 'pill-grade-b'
   return 'pill-grade-c'
 })
 
@@ -564,20 +559,20 @@ const gradePillClass = computed(() => {
 const quickChips = computed(() => {
   const chips = [
     {
-      label: '📋 Syarat Mutu I vs II vs III',
-      prompt: 'Jelaskan perbedaan spesifik antara Mutu I (Grade A), Mutu II (Grade B), dan Mutu III (Reject) berdasarkan SNI 3926:2023.'
+      label: '📋 Syarat Grade A, B & C (Reject)',
+      prompt: 'Jelaskan perbedaan spesifik antara Grade A (Mutu I), Grade B (Mutu II), dan Grade C (Reject yang mencakup Mutu III SNI & telur retak) berdasarkan SNI 3926:2023.'
     },
     {
       label: '📐 Standar Egg Shape Index (ESI)',
-      prompt: 'Berapa nilai standar Egg Shape Index (ESI) ideal menurut SNI 3926:2023, bagaimana cara menghitungnya, dan dampaknya pada grade mutu?'
+      prompt: 'Berapa nilai standar Egg Shape Index (ESI) Normal menurut SNI 3926:2023, bagaimana cara menghitungnya, dan bagaimana pemetaannya ke Grade A, Grade B, dan Grade C (Reject)?'
     },
     {
       label: '🔍 Toleransi Noda Kotoran (Dirt)',
-      prompt: 'Bagaimana batas toleransi luas noda kotoran cangkang telur untuk Mutu I, Mutu II, dan kapan harus masuk Mutu III menurut SNI?'
+      prompt: 'Bagaimana batas toleransi luas noda kotoran cangkang telur untuk Grade A (Mutu I), Grade B (Mutu II), dan kapan harus masuk Grade C (Reject) menurut SNI?'
     },
     {
       label: '⚠️ Bahaya Cangkang Retak',
-      prompt: 'Mengapa telur retak (cracked) langsung masuk kategori Mutu III / Reject dan bagaimana aspek keamanan pangannya terhadap bakteri Salmonella?'
+      prompt: 'Mengapa telur retak (cracked) maupun kondisi Mutu III SNI langsung masuk jalur Grade C (Reject) dan bagaimana risiko bakteri Salmonella?'
     }
   ]
 
@@ -597,7 +592,9 @@ const buildInspectionContextPayload = () => {
 
   const egg = props.currentEgg
   const isCrack = (egg.yoloDefectClass === 'cracked') || (egg.shellIntegrity || '').toLowerCase().includes('retak')
-  const isDirt = (egg.yoloDefectClass === 'dirt') || (egg.shellIntegrity || '').toLowerCase().includes('kotor')
+  const isDirt = (egg.yoloDefectClass === 'dirt') || (egg.shellIntegrity || '').toLowerCase().includes('noda') || (egg.shellIntegrity || '').toLowerCase().includes('kotor')
+  const estWeight = Number(egg.weight || egg.estimatedWeight || 56.4)
+  const sizeCat = estWeight < 50 ? 'Kecil (< 50g)' : (estWeight <= 60 ? 'Sedang (50g - 60g)' : 'Besar (> 60g)')
 
   return {
     inspection_summary: {
@@ -611,16 +608,16 @@ const buildInspectionContextPayload = () => {
       length_mm: egg.length || 58.2,
       width_mm: egg.width || 43.1,
       esi_percentage: egg.shapeIndex || 74.0,
-      shape_status: (egg.shapeIndex >= 72 && egg.shapeIndex <= 76) ? 'Ideal Normal' : (egg.shapeIndex < 72 ? 'Lonjong' : 'Bulat'),
-      estimated_weight_gram: egg.weight || 56.4,
-      size_category: 'Sedang'
+      shape_status: (egg.shapeIndex >= 72 && egg.shapeIndex <= 76) ? 'Normal (72-76%)' : (egg.shapeIndex < 72 ? 'Abnormal / Lonjong (< 72%)' : 'Abnormal / Bulat (> 76%)'),
+      estimated_weight_gram: estWeight,
+      size_category: sizeCat
     },
     final_grading_decision: {
-      grade: egg.gradeLabel || egg.grade || 'Mutu I (Grade A)',
-      grade_code: egg.grade === 'GRADE B' ? 'MUTU_II' : (egg.grade === 'REJECT' ? 'MUTU_III' : 'MUTU_I'),
+      grade: egg.gradeLabel || egg.grade || 'Grade A (Mutu I)',
+      grade_code: egg.grade === 'GRADE B' ? 'MUTU_II' : (egg.grade === 'REJECT' ? 'REJECT' : 'MUTU_I'),
       yolo_primary_factor: egg.shellIntegrity || 'Cangkang utuh dan bersih',
       reason: egg.sniAction || 'Sesuai dengan ketentuan SNI 3926:2023',
-      hardware_sorting_action: egg.actuator || 'Kemas ke wadah standar',
+      hardware_sorting_action: egg.actuator || 'Gate 1: Kemas ke jalur Grade A (Mutu I)',
       standard_reference: 'SNI 3926:2023'
     }
   }
