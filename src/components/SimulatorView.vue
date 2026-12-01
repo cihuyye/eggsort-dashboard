@@ -4,11 +4,11 @@
     <div class="sim-header">
       <div class="sim-header-info">
         <div class="sim-title-row">
-          <span class="sim-badge">360° VISION SIMULATOR</span>
+          <span class="sim-badge">VISION SIMULATOR</span>
           <h2 class="sim-title">Kontrol Simulator Inspeksi Cangkang & Grading Telur</h2>
         </div>
         <p class="sim-sub">
-          Simulasi Multi-Angle YOLOv8-seg (Segmentasi Cacat 360°) + OpenCV (Geometri & Bobot) + Google Gemini (Auditor Mutu SNI 3926:2023)
+          Simulasi YOLOv8-seg (Segmentasi Cacat Cangkang) + OpenCV (Geometri & Bobot) + Google Gemini (Auditor Mutu SNI 3926:2023)
         </p>
       </div>
 
