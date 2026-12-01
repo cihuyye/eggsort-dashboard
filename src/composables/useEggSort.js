@@ -47,7 +47,7 @@ export function useEggSort() {
   const apiUrl = ref(eggApiService.getBaseUrl())
 
   // ESP32-CAM URL — ganti sesuai IP perangkat di jaringan lokal
-  const esp32Url = ref('http://192.168.1.11')
+  const esp32Url = ref('http://10.28.92.26')
 
   const triggerToast = (msg) => {
     toastMessage.value = msg
@@ -326,11 +326,21 @@ export function useEggSort() {
 
     const detections = angles.length > 0 ? (angles[0].detections || []) : []
 
+    const isCrackDefect = Boolean(summary.has_crack) || dominantDefect === 'cracked'
+    const isDirtDefect = Boolean(summary.has_dirt) || dominantDefect === 'dirt'
+    const isAbnormalShape = esiPct > 0 && (esiPct < 72 || esiPct > 76)
+
     const gradeLabelText = mappedGrade === 'GRADE A'
       ? 'MUTU I: KONSUMSI SEGAR / SUPER'
       : (mappedGrade === 'GRADE B'
         ? 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN'
-        : 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK')
+        : (isCrackDefect
+          ? 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK'
+          : (isDirtDefect
+            ? 'MUTU III / REJECT: NODA KERABANG MELEBIHI BATAS'
+            : (isAbnormalShape
+              ? `MUTU III / REJECT: BENTUK ABNORMAL (SI ${esiPct.toFixed(1)}%)`
+              : 'TIDAK MEMENUHI SYARAT MUTU SNI'))))
 
     const actuatorText = decision.hardware_sorting_action || (
       mappedGrade === 'GRADE A'
@@ -344,7 +354,9 @@ export function useEggSort() {
       ? 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan pada suhu ruang ≤ 30°C (Pasal 10).'
       : (mappedGrade === 'GRADE B'
         ? 'Lolos konsumsi reguler & bahan baku industri pangan (bakery/mie). Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan perputaran cepat.'
-        : 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang tidak utuh rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.')
+        : (isCrackDefect
+          ? 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang tidak utuh rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.'
+          : 'Dialihkan ke jalur Grade C / Mutu III SNI (Tabel 1 SNI 3926:2023). Kerabang utuh namun indeks bentuk/kebersihan di luar standar Grade A & B.'))
 
     const shellTitleText = dominantDefect === 'good'
       ? 'Bersih & Utuh'

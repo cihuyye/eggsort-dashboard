@@ -207,6 +207,21 @@
             <span>{{ isEspLedOn ? '💡 Flash LED: ON' : '💡 Flash LED: OFF' }}</span>
           </button>
 
+          <!-- ═══ Tombol SCAN FRAME INI (Ambil frame ESP32 → kirim ke AI) ═══ -->
+          <button
+            v-if="isRealStreamOn"
+            class="cam-btn side-btn cam-btn-scan-frame"
+            :disabled="isScanningFrame || apiLoading"
+            @click="scanCurrentFrame"
+            title="Ambil snapshot dari ESP32-CAM saat ini dan kirim ke Flask AI untuk analisis"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4l3 3" />
+            </svg>
+            <span>{{ isScanningFrame ? '🔄 Memproses...' : '📸 Scan Frame Ini' }}</span>
+          </button>
+
           <!-- ═══ Tombol Unggah Citra Real untuk Uji API YOLOv8-seg & OpenCV ═══ -->
           <button
             class="cam-btn side-btn cam-btn-api"
@@ -323,7 +338,7 @@ const props = defineProps({
   apiLoading: { type: Boolean, default: false },
   scanRealEgg: { type: Function, default: null },
   // ── ESP32-CAM Live Stream ──
-  esp32Url: { type: String, default: 'http://192.168.1.11' },
+  esp32Url: { type: String, default: 'http://10.28.92.26' },
   // ── Preprocessing Diagnostik ──
   preprocessedImageUrl: { type: String, default: null },
   lightingAnalysis: { type: Object, default: null }
@@ -352,13 +367,14 @@ const onFileSelected = async (event) => {
 }
 
 // ── ESP32-CAM Snapshot State ──
-const currentEsp32Url = ref(localStorage.getItem('eggsort_esp32_url') || props.esp32Url || 'http://192.168.1.11')
+const currentEsp32Url = ref(localStorage.getItem('eggsort_esp32_url') || props.esp32Url || 'http://10.28.92.26')
 const isRealStreamOn  = ref(false)
 const hasReceivedFrame = ref(false)
 const liveFrameSrc    = ref('')
 const streamError     = ref(false)
 const streamConnecting = ref(false)
 const isEspLedOn      = ref(false)
+const isScanningFrame = ref(false)
 
 watch(
   () => props.esp32Url,
@@ -401,6 +417,41 @@ const updateEsp32Url = async () => {
       stopEsp32Stream()
       startEsp32Stream()
     }
+  }
+}
+
+/** Ambil snapshot terkini dari ESP32-CAM lalu kirim ke Flask AI untuk analisis */
+const scanCurrentFrame = async () => {
+  if (isScanningFrame.value) return
+  isScanningFrame.value = true
+  props.triggerToast('📸 Mengambil frame dari ESP32-CAM untuk analisis AI...')
+
+  try {
+    // 1. Fetch frame JPEG dari ESP32-CAM /capture
+    const captureUrl = `${currentEsp32Url.value}/capture?_cb=${Date.now()}`
+    const imgResp = await fetch(captureUrl, { mode: 'cors' })
+    if (!imgResp.ok) throw new Error(`ESP32-CAM HTTP ${imgResp.status}`)
+
+    const blob = await imgResp.blob()
+    const file = new File([blob], `esp32_scan_${Date.now()}.jpg`, { type: 'image/jpeg' })
+
+    // 2. Buat preview URL dari frame yang diambil
+    const previewUrl = URL.createObjectURL(blob)
+    liveFrameSrc.value = previewUrl
+    hasReceivedFrame.value = true
+
+    // 3. Kirim ke Flask API via scanRealEgg (sama seperti Uji Citra Real)
+    if (props.scanRealEgg) {
+      await props.scanRealEgg([file], previewUrl)
+      props.triggerToast('✅ Scan frame selesai! Lihat hasil di panel detail.')
+    } else {
+      props.triggerToast('⚠️ Fungsi scan API belum terhubung.')
+    }
+  } catch (err) {
+    console.error('[Scan Frame Error]:', err)
+    props.triggerToast(`⚠️ Gagal scan frame: ${err.message}`)
+  } finally {
+    isScanningFrame.value = false
   }
 }
 
@@ -622,6 +673,29 @@ watch(
 }
 
 .cam-btn-api svg {
+  color: #ffffff !important;
+}
+
+/* ═══ Tombol Scan Frame Ini ═══ */
+.cam-btn-scan-frame {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+}
+
+.cam-btn-scan-frame:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d97706, #b45309) !important;
+  transform: translateY(-1px);
+}
+
+.cam-btn-scan-frame:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cam-btn-scan-frame svg {
   color: #ffffff !important;
 }
 
