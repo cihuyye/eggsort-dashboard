@@ -51,7 +51,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
-            98.6% Akurasi Model
+            {{ avgConfidence > 0 ? `${avgConfidence}% Rata-rata Confidence` : 'Belum ada data ril' }}
           </span>
         </div>
       </div>
@@ -60,8 +60,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE A</span>
-            <span class="kpi-sub-label">(SUPER)</span>
+            <span class="kpi-title-text">GRADE A (MUTU I SNI)</span>
+            <span class="kpi-sub-label">(PRIMA)</span>
           </div>
           <span class="badge-optimal">OPTIMAL</span>
         </div>
@@ -70,7 +70,7 @@
           <span class="kpi-pct-text text-green">{{ gradeAPct }}%</span>
         </div>
         <div class="kpi-box-footer">
-          <span class="kpi-footer-note">Standar Ekspor &amp; Supermarket (HU ≥ 72)</span>
+          <span class="kpi-footer-note">Kerabang Utuh &amp; Bersih (SI 72–76%)</span>
         </div>
       </div>
 
@@ -78,8 +78,8 @@
       <div class="kpi-box">
         <div class="kpi-box-header">
           <div>
-            <span class="kpi-title-text">KUALITAS GRADE B</span>
-            <span class="kpi-sub-label">(STANDAR)</span>
+            <span class="kpi-title-text">GRADE B (MUTU II SNI)</span>
+            <span class="kpi-sub-label">(KOMERSIAL)</span>
           </div>
           <span class="badge-konsumsi">KONSUMSI</span>
         </div>
@@ -88,14 +88,14 @@
           <span class="kpi-pct-text text-blue">{{ gradeBPct }}%</span>
         </div>
         <div class="kpi-box-footer">
-          <span class="kpi-footer-note">Pasar Lokal &amp; Industri Olahan (HU 60-71)</span>
+          <span class="kpi-footer-note">Toleransi Noda Ringan / Bentuk</span>
         </div>
       </div>
 
       <!-- Card 4: Rasio Reject / Afkir -->
       <div class="kpi-box">
         <div class="kpi-box-header">
-          <span class="kpi-title-text">RASIO REJECT / AFKIR</span>
+          <span class="kpi-title-text">GRADE C (REJECT / AFKIR)</span>
           <span class="badge-reject">EJECT ACTUATED</span>
         </div>
         <div class="kpi-box-body">
@@ -103,16 +103,14 @@
           <span class="kpi-pct-text text-red">{{ rejectPct }}%</span>
         </div>
         <div class="kpi-box-footer reject-footer">
-          <!-- Stacked color bar -->
+          <!-- Stacked color bar (ril dari data reject) -->
           <div class="stacked-bar">
-            <div class="bar-retak" style="width: 52%" title="Retak: 52%"></div>
-            <div class="bar-kotor" style="width: 31%" title="Kotor: 31%"></div>
-            <div class="bar-busuk" style="width: 17%" title="Busuk: 17%"></div>
+            <div class="bar-retak" :style="{ width: `${rejectCrackPct}%` }" :title="`Retak: ${rejectCrackPct}%`"></div>
+            <div class="bar-kotor" :style="{ width: `${rejectOtherPct}%` }" :title="`Lainnya: ${rejectOtherPct}%`"></div>
           </div>
           <div class="stacked-labels">
-            <span>Retak: 52%</span>
-            <span>Kotor: 31%</span>
-            <span>Busuk: 17%</span>
+            <span>Retak: {{ rejectCrackPct }}%</span>
+            <span>Lainnya: {{ rejectOtherPct }}%</span>
           </div>
         </div>
       </div>
@@ -148,15 +146,13 @@
         </svg>
       </div>
 
-      <!-- Filter Kondisi Dropdown -->
+      <!-- Filter Kondisi Dropdown (hanya parameter eksternal) -->
       <div class="select-dropdown-box">
         <select v-model="filterCondition" class="custom-select">
           <option value="ALL">Semua Kondisi</option>
-          <option value="Normal Utuh">Normal Utuh</option>
-          <option value="Retak">Retak Mikro</option>
-          <option value="Noda">Noda Kotor</option>
-          <option value="Busuk">Busuk / Rot</option>
-          <option value="Kasar">Cangkang Kasar</option>
+          <option value="Bersih">Bersih &amp; Utuh</option>
+          <option value="Retak">Retak Cangkang</option>
+          <option value="Noda">Noda Cangkang</option>
         </select>
         <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 12 15 18 9" />
@@ -221,11 +217,8 @@
           <!-- Sub-control: Per Tanggal (Day Picker / Range 1-31) -->
           <div v-if="dateMode === 'day'" class="mode-control-body">
             <div class="quick-chips">
-              <button class="chip-btn" :class="{ selected: selectedDay === 24 }" @click="selectedDay = 24">
-                24 Okt 2024
-              </button>
-              <button class="chip-btn" :class="{ selected: selectedDay === 23 }" @click="selectedDay = 23">
-                23 Okt 2024
+              <button class="chip-btn" :class="{ selected: selectedDay === todayDay }" @click="selectedDay = todayDay">
+                Hari Ini (Tgl {{ todayDay }})
               </button>
               <button class="chip-btn" :class="{ selected: selectedDay === 0 }" @click="selectedDay = 0">
                 1 - 31 (Seluruh Bulan)
@@ -273,7 +266,7 @@
             <label class="slider-label">Pilih Tahun Operasi:</label>
             <div class="year-grid">
               <button
-                v-for="y in [2024, 2025, 2026]"
+                v-for="y in [nowDate.getFullYear() - 1, nowDate.getFullYear(), nowDate.getFullYear() + 1]"
                 :key="y"
                 class="year-btn"
                 :class="{ selected: selectedYear === y }"
@@ -315,12 +308,11 @@
           <tr>
             <th>TIMESTAMP</th>
             <th>ID &amp; BATCH</th>
-            <th>MASKING &amp; CANDLING</th>
+            <th>MASKING</th>
             <th>DIMENSI (MM / PX)</th>
             <th>SHAPE INDEX</th>
             <th>BRIGHTNESS</th>
             <th>CANGKANG LUAR</th>
-            <th>KONDISI DALAM</th>
             <th>GRADE</th>
             <th>AKSI</th>
           </tr>
@@ -339,9 +331,9 @@
               <div class="batch-sub font-mono">{{ item.batch }}</div>
             </td>
 
-            <!-- Masking & Candling Thumbnail -->
+            <!-- Masking Thumbnail -->
             <td class="col-masking">
-              <div class="candling-thumb" :class="item.tagType">
+              <div class="masking-thumb" :class="item.tagType">
                 <span class="thumb-tag font-mono">{{ item.tagLabel }}</span>
               </div>
             </td>
@@ -370,14 +362,6 @@
               <div class="shell-sub">{{ item.shellSub }}</div>
             </td>
 
-            <!-- Kondisi Dalam -->
-            <td class="col-interior">
-              <div class="interior-title">{{ item.interiorTitle }}</div>
-              <div class="interior-sub" :class="{ 'text-red': item.interiorIsReject }">
-                {{ item.interiorSub }}
-              </div>
-            </td>
-
             <!-- Grade Badge -->
             <td class="col-grade-badge">
               <span class="grade-outline-pill" :class="item.gradeClass">
@@ -398,8 +382,8 @@
 
           <!-- Empty State -->
           <tr v-if="filteredRecords.length === 0">
-            <td colspan="10" class="empty-table-state">
-              Tidak ada data rekaman telur yang sesuai dengan filter yang dipilih.
+            <td colspan="9" class="empty-table-state">
+              Belum ada data rekaman telur valid yang dipindai pada sesi ini.
             </td>
           </tr>
         </tbody>
@@ -468,8 +452,25 @@
         </div>
 
         <div class="modal-body-grid">
-          <div class="modal-thumb-box" :class="selectedRow.tagType">
-            <span class="modal-tag font-mono">{{ selectedRow.tagLabel }}</span>
+          <div class="modal-thumb-box" :class="[selectedRow.tagType, { 'has-prep-img': selectedRow.preprocessedImageUrl }]">
+            <template v-if="selectedRow.preprocessedImageUrl">
+              <img :src="selectedRow.preprocessedImageUrl" class="modal-prep-img" alt="Hasil Preprocessing" />
+              <div
+                v-for="(det, dIdx) in selectedRow.detections"
+                :key="dIdx"
+                v-show="det.bbox_prep_xyxy"
+                class="hist-det-bbox"
+                :class="`det-${det.class_name || 'good'}`"
+                :style="getHistBboxStyle(det.bbox_prep_xyxy)"
+              >
+                <span class="hist-det-label">
+                  {{ (det.class_name || 'good').toUpperCase() }}
+                  {{ det.confidence ? `${Math.round(det.confidence * 100)}%` : '' }}
+                </span>
+              </div>
+              <span class="modal-tag-corner font-mono">{{ selectedRow.tagLabel }}</span>
+            </template>
+            <span v-else class="modal-tag font-mono">{{ selectedRow.tagLabel }}</span>
           </div>
 
           <div class="modal-details-list">
@@ -494,8 +495,8 @@
               <span :class="selectedRow.shellColorClass">{{ selectedRow.shellTitle }} ({{ selectedRow.shellSub }})</span>
             </div>
             <div class="detail-item">
-              <span class="detail-label">Kondisi Dalam:</span>
-              <span>{{ selectedRow.interiorTitle }} • {{ selectedRow.interiorSub }}</span>
+              <span class="detail-label">Rute Aktuator:</span>
+              <span>{{ selectedRow.actuator }}</span>
             </div>
           </div>
         </div>
@@ -512,6 +513,10 @@
 import { ref, computed } from 'vue'
 
 const props = defineProps({
+  scanLogs: {
+    type: Array,
+    default: () => []
+  },
   triggerToast: {
     type: Function,
     required: true
@@ -523,12 +528,14 @@ const searchQuery = ref('')
 const filterGrade = ref('ALL')
 const filterCondition = ref('ALL')
 
-// Date Filter Mode: 'day' | 'month' | 'year' | 'ALL'
-const dateMode = ref('day')
+// Date Filter Mode: 'ALL' sebagai default agar data ril langsung terlihat
+const nowDate = new Date()
+const todayDay = nowDate.getDate()
+const dateMode = ref('ALL')
 const showDateDropdown = ref(false)
-const selectedDay = ref(24) // 24th or 0 for all days
-const selectedMonth = ref(9) // 9 = Oktober (0-indexed)
-const selectedYear = ref(2024)
+const selectedDay = ref(todayDay)
+const selectedMonth = ref(nowDate.getMonth())
+const selectedYear = ref(nowDate.getFullYear())
 
 const monthNames = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -545,8 +552,8 @@ const setDateMode = (mode) => {
 const resetDateFilter = () => {
   dateMode.value = 'ALL'
   selectedDay.value = 0
-  selectedMonth.value = 9
-  selectedYear.value = 2024
+  selectedMonth.value = nowDate.getMonth()
+  selectedYear.value = nowDate.getFullYear()
   showDateDropdown.value = false
 }
 
@@ -580,189 +587,55 @@ const currentPage = ref(1)
 const rowsPerPage = ref(10)
 const selectedRow = ref(null)
 
-// Comprehensive Dataset matching screenshot exactly
-const rawData = ref([
-  {
-    id: '#EGG-1428',
-    batch: 'Tray B-04',
-    time: '09:42:15',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 56.8, widthMm: 43.1, lengthPx: 426, widthPx: 323,
-    shapeIndex: 1.32, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 178, brightArrow: '▲', brightArrowClass: 'arrow-green',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 99.4%', shellColorClass: 'text-green',
-    interiorTitle: 'Segar AA (HU-83)', interiorSub: 'Kantung 2.8mm', interiorIsReject: false,
-    grade: 'Grade A', gradeClass: 'grade-a'
-  },
-  {
-    id: '#EGG-1427',
-    batch: 'Tray B-04',
-    time: '09:42:08',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'crack',
-    tagLabel: 'CRACK',
-    lengthMm: 54.2, widthMm: 42.0, lengthPx: 406, widthPx: 315,
-    shapeIndex: 1.29, siStatus: 'Elips', siStatusClass: 'chip-elips',
-    brightness: 142, brightArrow: '▲', brightArrowClass: 'arrow-red',
-    shellTitle: 'Retak Mikro', shellSub: 'Conf: 98.1%', shellColorClass: 'text-red',
-    interiorTitle: 'Struktur Bocor', interiorSub: 'Pneumatic Eject', interiorIsReject: true,
-    grade: 'Reject', gradeClass: 'grade-reject'
-  },
-  {
-    id: '#EGG-1426',
-    batch: 'Tray B-04',
-    time: '09:41:59',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 61.2, widthMm: 41.5, lengthPx: 459, widthPx: 311,
-    shapeIndex: 1.47, siStatus: 'Lonjong', siStatusClass: 'chip-lonjong',
-    brightness: 162, brightArrow: '▲', brightArrowClass: 'arrow-blue',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 97.9%', shellColorClass: 'text-green',
-    interiorTitle: 'Standar B (HU-68)', interiorSub: 'Kantung 4.5mm', interiorIsReject: false,
-    grade: 'Grade B', gradeClass: 'grade-b'
-  },
-  {
-    id: '#EGG-1425',
-    batch: 'Tray B-03',
-    time: '09:41:45',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'dirt',
-    tagLabel: 'STAIN',
-    lengthMm: 57.0, widthMm: 43.4, lengthPx: 427, widthPx: 325,
-    shapeIndex: 1.31, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 110, brightArrow: '▼', brightArrowClass: 'arrow-orange',
-    shellTitle: 'Noda Kotor', shellSub: '10.4% Area Shell', shellColorClass: 'text-orange',
-    interiorTitle: 'Kantung Normal', interiorSub: 'Pneumatic Eject', interiorIsReject: true,
-    grade: 'Reject', gradeClass: 'grade-reject'
-  },
-  {
-    id: '#EGG-1424',
-    batch: 'Tray B-03',
-    time: '09:41:33',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 58.4, widthMm: 44.0, lengthPx: 438, widthPx: 330,
-    shapeIndex: 1.33, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 184, brightArrow: '▲', brightArrowClass: 'arrow-green',
-    shellTitle: 'Normal Bersih', shellSub: 'Conf: 99.8%', shellColorClass: 'text-green',
-    interiorTitle: 'Super AA (HU-85)', interiorSub: 'Kantung 2.2mm', interiorIsReject: false,
-    grade: 'Grade A', gradeClass: 'grade-a'
-  },
-  {
-    id: '#EGG-1423',
-    batch: 'Tray B-03',
-    time: '09:41:20',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'rot',
-    tagLabel: 'ROT',
-    lengthMm: 55.1, widthMm: 43.0, lengthPx: 413, widthPx: 322,
-    shapeIndex: 1.28, siStatus: 'Elips', siStatusClass: 'chip-elips',
-    brightness: 38, brightArrow: '▼▼', brightArrowClass: 'arrow-red',
-    shellTitle: 'Busuk / Rot', shellSub: 'Intensitas < 40 px', shellColorClass: 'text-red',
-    interiorTitle: 'Bakteri / Gelap', interiorSub: 'Pneumatic Eject', interiorIsReject: true,
-    grade: 'Reject', gradeClass: 'grade-reject'
-  },
-  {
-    id: '#EGG-1422',
-    batch: 'Tray B-03',
-    time: '09:41:07',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 57.2, widthMm: 43.5, lengthPx: 429, widthPx: 326,
-    shapeIndex: 1.31, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 175, brightArrow: '▲', brightArrowClass: 'arrow-green',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 99.1%', shellColorClass: 'text-green',
-    interiorTitle: 'Segar AA (HU-81)', interiorSub: 'Kantung 2.9mm', interiorIsReject: false,
-    grade: 'Grade A', gradeClass: 'grade-a'
-  },
-  {
-    id: '#EGG-1421',
-    batch: 'Tray B-02',
-    time: '09:40:55',
-    date: '24/10/2024',
-    day: 24, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 56.0, widthMm: 43.8, lengthPx: 420, widthPx: 328,
-    shapeIndex: 1.27, siStatus: 'Bulat', siStatusClass: 'chip-bulat',
-    brightness: 169, brightArrow: '▲', brightArrowClass: 'arrow-blue',
-    shellTitle: 'Cangkang Kasar', shellSub: 'Conf: 89.2%', shellColorClass: 'text-blue',
-    interiorTitle: 'Standar B (HU-69)', interiorSub: 'Kantung 4.2mm', interiorIsReject: false,
-    grade: 'Grade B', gradeClass: 'grade-b'
-  },
-  {
-    id: '#EGG-1420',
-    batch: 'Tray B-02',
-    time: '09:40:32',
-    date: '23/10/2024',
-    day: 23, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 58.1, widthMm: 43.0, lengthPx: 435, widthPx: 322,
-    shapeIndex: 1.35, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 180, brightArrow: '▲', brightArrowClass: 'arrow-green',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 99.5%', shellColorClass: 'text-green',
-    interiorTitle: 'Super AA (HU-86)', interiorSub: 'Kantung 2.1mm', interiorIsReject: false,
-    grade: 'Grade A', gradeClass: 'grade-a'
-  },
-  {
-    id: '#EGG-1419',
-    batch: 'Tray B-02',
-    time: '09:40:11',
-    date: '23/10/2024',
-    day: 23, month: 9, year: 2024,
-    tagType: 'crack',
-    tagLabel: 'CRACK',
-    lengthMm: 55.4, widthMm: 42.1, lengthPx: 415, widthPx: 316,
-    shapeIndex: 1.31, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 138, brightArrow: '▼', brightArrowClass: 'arrow-red',
-    shellTitle: 'Retak Rambut', shellSub: 'Conf: 97.4%', shellColorClass: 'text-red',
-    interiorTitle: 'Kebocoran Membran', interiorSub: 'Pneumatic Eject', interiorIsReject: true,
-    grade: 'Reject', gradeClass: 'grade-reject'
-  },
-  {
-    id: '#EGG-1418',
-    batch: 'Tray B-01',
-    time: '14:22:45',
-    date: '15/10/2024',
-    day: 15, month: 9, year: 2024,
-    tagType: 'yolo',
-    tagLabel: 'YOLO',
-    lengthMm: 57.5, widthMm: 42.9, lengthPx: 431, widthPx: 321,
-    shapeIndex: 1.34, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 172, brightArrow: '▲', brightArrowClass: 'arrow-green',
-    shellTitle: 'Normal Utuh', shellSub: 'Conf: 99.2%', shellColorClass: 'text-green',
-    interiorTitle: 'Segar AA (HU-82)', interiorSub: 'Kantung 2.7mm', interiorIsReject: false,
-    grade: 'Grade A', gradeClass: 'grade-a'
-  },
-  {
-    id: '#EGG-1417',
-    batch: 'Tray A-08',
-    time: '11:15:20',
-    date: '08/10/2024',
-    day: 8, month: 9, year: 2024,
-    tagType: 'dirt',
-    tagLabel: 'STAIN',
-    lengthMm: 56.4, widthMm: 41.8, lengthPx: 423, widthPx: 313,
-    shapeIndex: 1.34, siStatus: 'Ideal', siStatusClass: 'chip-ideal',
-    brightness: 155, brightArrow: '▲', brightArrowClass: 'arrow-blue',
-    shellTitle: 'Noda Ringan', shellSub: 'Conf: 93.1%', shellColorClass: 'text-blue',
-    interiorTitle: 'Standar B (HU-67)', interiorSub: 'Kantung 4.8mm', interiorIsReject: false,
-    grade: 'Grade B', gradeClass: 'grade-b'
-  }
-])
+// Mapping langsung dari scanLogs ril (kosong bila belum ada pemindaian)
+const rawData = computed(() => {
+  return (props.scanLogs || []).map((log) => {
+    const def = log.defectType || log.yoloDefectClass || 'good'
+    const tagType = def === 'cracked' ? 'crack' : (def === 'dirt' ? 'dirt' : 'yolo')
+    const tagLabel = def === 'cracked' ? 'CRACK' : (def === 'dirt' ? 'DIRT' : 'YOLO')
+    const shellColorClass = def === 'cracked' ? 'text-red' : (def === 'dirt' ? 'text-orange' : 'text-green')
+    const siVal = typeof log.siNumeric === 'number' ? log.siNumeric : parseFloat(log.shapeIndex || 0)
+    const siStatus = log.siStatus || '-'
+    const siStatusClass = siStatus.includes('Normal') ? 'chip-ideal' : (siStatus.includes('Bulat') ? 'chip-bulat' : (siStatus.includes('Lonjong') ? 'chip-lonjong' : 'chip-elips'))
+    const gradeLabel = log.finalGrade === 'GRADE A' ? 'Grade A' : (log.finalGrade === 'GRADE B' ? 'Grade B' : 'Reject')
+    const gradeClass = log.finalGrade === 'GRADE A' ? 'grade-a' : (log.finalGrade === 'GRADE B' ? 'grade-b' : 'grade-reject')
+    const brightVal = Number(log.brightness ?? log.meanBrightness ?? 0)
+    const brightArrow = brightVal >= 85 && brightVal <= 215 ? '▲' : '▼'
+    const brightArrowClass = brightVal >= 85 && brightVal <= 215 ? 'arrow-green' : 'arrow-orange'
+
+    return {
+      id: log.eggId || '-',
+      batch: log.batch || 'Sesi Aktif',
+      time: log.time || '-',
+      date: log.date || '-',
+      day: log.day ?? todayDay,
+      month: log.month ?? nowDate.getMonth(),
+      year: log.year ?? nowDate.getFullYear(),
+      tagType,
+      tagLabel,
+      defectType: def,
+      confidence: Number(log.confidence || 0),
+      lengthMm: log.lengthMm ?? log.length ?? 0,
+      widthMm: log.widthMm ?? log.width ?? 0,
+      lengthPx: log.lengthPx ?? 0,
+      widthPx: log.widthPx ?? 0,
+      shapeIndex: siVal ? `${siVal}%` : '-',
+      siStatus,
+      siStatusClass,
+      brightness: brightVal,
+      brightArrow,
+      brightArrowClass,
+      shellTitle: log.shellTitle || log.shellIntegrity || '-',
+      shellSub: log.shellSub || `Conf: ${log.confidence ?? 0}%`,
+      shellColorClass,
+      actuator: log.actuator || '-',
+      grade: gradeLabel,
+      gradeClass,
+      preprocessedImageUrl: log.preprocessedImageUrl || log.imageUrl || null,
+      detections: log.detections || []
+    }
+  })
+})
 
 // Filter Logic: Combines Search Query, Grade, Condition, and Date/Month/Year
 const filteredRecords = computed(() => {
@@ -814,6 +687,25 @@ const gradeAPct = computed(() => totalRecords.value ? ((gradeACount.value / tota
 const gradeBPct = computed(() => totalRecords.value ? ((gradeBCount.value / totalRecords.value) * 100).toFixed(1) : '0.0')
 const rejectPct = computed(() => totalRecords.value ? ((rejectCount.value / totalRecords.value) * 100).toFixed(1) : '0.0')
 
+const avgConfidence = computed(() => {
+  if (!filteredRecords.value.length) return 0
+  const sum = filteredRecords.value.reduce((acc, item) => acc + (item.confidence || 0), 0)
+  return +(sum / filteredRecords.value.length).toFixed(1)
+})
+
+const rejectCrackPct = computed(() => {
+  const rejects = filteredRecords.value.filter(i => i.grade === 'Reject')
+  if (!rejects.length) return 0
+  const cracks = rejects.filter(i => i.defectType === 'cracked').length
+  return Math.round((cracks / rejects.length) * 100)
+})
+
+const rejectOtherPct = computed(() => {
+  const rejects = filteredRecords.value.filter(i => i.grade === 'Reject')
+  if (!rejects.length) return 0
+  return 100 - rejectCrackPct.value
+})
+
 // Pagination Computations
 const totalPages = computed(() => Math.max(1, Math.ceil(filteredRecords.value.length / rowsPerPage.value)))
 const displayStart = computed(() => filteredRecords.value.length === 0 ? 0 : (currentPage.value - 1) * rowsPerPage.value + 1)
@@ -837,6 +729,17 @@ const visiblePages = computed(() => {
 
 const inspectRow = (row) => {
   selectedRow.value = row
+}
+
+const getHistBboxStyle = (bbox) => {
+  if (!bbox || bbox.length < 4) return {}
+  const [x1, y1, x2, y2] = bbox
+  return {
+    left: `${(x1 / 640) * 100}%`,
+    top: `${(y1 / 640) * 100}%`,
+    width: `${Math.max(3, ((x2 - x1) / 640) * 100)}%`,
+    height: `${Math.max(3, ((y2 - y1) / 640) * 100)}%`
+  }
 }
 
 const refreshData = () => {
@@ -865,8 +768,7 @@ const exportFilteredData = () => {
     'Brightness (px)',
     'Kondisi Cangkang Luar',
     'Catatan Cangkang',
-    'Kondisi Dalam',
-    'Catatan Dalam',
+    'Rute Aktuator',
     'Grade Akhir'
   ]
 
@@ -879,13 +781,12 @@ const exportFilteredData = () => {
     item.widthMm,
     item.lengthPx,
     item.widthPx,
-    item.shapeIndex,
+    `"${item.shapeIndex}"`,
     `"${item.siStatus}"`,
     item.brightness,
     `"${item.shellTitle}"`,
     `"${item.shellSub}"`,
-    `"${item.interiorTitle}"`,
-    `"${item.interiorSub}"`,
+    `"${item.actuator}"`,
     `"${item.grade}"`
   ])
 
@@ -1553,8 +1454,8 @@ const exportFilteredData = () => {
   color: var(--text-muted);
 }
 
-/* Candling Thumb */
-.candling-thumb {
+/* Masking Thumb */
+.masking-thumb {
   width: 44px;
   height: 44px;
   border-radius: 8px;
@@ -1567,19 +1468,19 @@ const exportFilteredData = () => {
   overflow: hidden;
 }
 
-.candling-thumb.yolo {
+.masking-thumb.yolo {
   background: radial-gradient(circle at 50% 50%, #fde047 0%, #ca8a04 40%, #1e1b4b 90%);
 }
 
-.candling-thumb.crack {
+.masking-thumb.crack {
   background: radial-gradient(circle at 50% 50%, #f87171 0%, #dc2626 40%, #1e1b4b 90%);
 }
 
-.candling-thumb.dirt {
+.masking-thumb.dirt {
   background: radial-gradient(circle at 50% 50%, #fb923c 0%, #b45309 40%, #1e1b4b 90%);
 }
 
-.candling-thumb.rot {
+.masking-thumb.rot {
   background: radial-gradient(circle at 50% 50%, #a855f7 0%, #6b21a8 40%, #09090b 90%);
 }
 
@@ -1898,6 +1799,79 @@ const exportFilteredData = () => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-thumb-box.has-prep-img {
+  width: 210px;
+  height: 210px;
+  background: #000 !important;
+  border: 1px solid #334155;
+}
+
+.modal-prep-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.hist-det-bbox {
+  position: absolute;
+  border: 2px solid #10b981;
+  border-radius: 4px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.hist-det-bbox.det-cracked {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.hist-det-bbox.det-dirt {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.hist-det-bbox.det-good {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.hist-det-label {
+  position: absolute;
+  top: -17px;
+  left: -2px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #fff;
+  background: #10b981;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.hist-det-bbox.det-cracked .hist-det-label {
+  background: #ef4444;
+}
+
+.hist-det-bbox.det-dirt .hist-det-label {
+  background: #f59e0b;
+}
+
+.modal-tag-corner {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .modal-thumb-box.yolo { background: radial-gradient(circle, #fde047, #ca8a04, #1e1b4b); }

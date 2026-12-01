@@ -64,8 +64,8 @@
               <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
             </svg>
           </div>
-          <span class="nav-text">Live Camera</span>
-          <span class="item-tag-live">LIVE</span>
+          <span class="nav-text">Monitoring Camera</span>
+          <span class="item-tag-live">Now</span>
         </button>
 
         <!-- 2. Riwayat & Analitik -->
@@ -140,23 +140,9 @@
         @click="$emit('update:activeTab', 'profile')"
         title="Klik untuk membuka Profil Operator"
       >
-        <div class="sidebar-avatar-wrap">
-          <img
-            v-if="operatorProfile && operatorProfile.avatarUrl"
-            :src="operatorProfile.avatarUrl"
-            alt="Foto Operator"
-            class="sidebar-avatar-img"
-          />
-          <div v-else class="sidebar-avatar-fallback">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-          </div>
-        </div>
         <div class="polije-text">
           <div class="polije-title">
-            {{ operatorProfile && operatorProfile.fullName ? operatorProfile.fullName : 'Ahmad Fauzi' }}
+            {{ operatorProfile && operatorProfile.fullName ? operatorProfile.fullName : 'Operator' }}
           </div>
         </div>
         <span v-if="activeTab === 'profile'" class="bottom-active-dot"></span>

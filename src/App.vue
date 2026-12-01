@@ -1,5 +1,10 @@
 <template>
-  <div class="app-layout">
+  <div v-if="authLoading" class="auth-loading-screen">
+    <div class="auth-spinner"></div>
+    <span>Memeriksa sesi login Firebase...</span>
+  </div>
+  <LoginView v-else-if="!authUser" />
+  <div v-else class="app-layout">
     <!-- Left Creative Sidebar -->
     <Sidebar
       :activeTab="activeTab"
@@ -72,22 +77,25 @@
             :inferenceTime="inferenceTime"
             :isLedOn="isLedOn"
             :streamMode="streamMode"
-            :toggleStreamMode="toggleStreamMode"
-            :takeSnapshot="takeSnapshot"
-            :isSnapshotting="isSnapshotting"
             :currentEgg="currentEgg"
+            :scanStatus="scanStatus"
+            :sorterCycleStatus="sorterCycleStatus"
+            :firebaseConnected="firebaseConnected"
             :triggerToast="triggerToast"
             :apiOnline="apiOnline"
             :apiLoading="apiLoading"
             :scanRealEgg="scanRealEgg"
             :esp32Url="esp32Url"
+            :preprocessedImageUrl="preprocessedImageUrl"
+            :lightingAnalysis="lightingAnalysis"
             @open-detail="openEggDetail(currentEgg)"
+            @clear-scan="clearCurrentScan"
           />
 
           <!-- Side-by-Side: Quality Decision & Geometry under camera -->
           <div class="camera-inspect-grid">
-            <QualityDecisionCard :currentEgg="currentEgg" @open-detail="openEggDetail(currentEgg)" />
-            <GeometryMetricsCard :currentEgg="currentEgg" />
+            <QualityDecisionCard :currentEgg="currentEgg" :scanStatus="scanStatus" @open-detail="openEggDetail(currentEgg)" />
+            <GeometryMetricsCard :currentEgg="currentEgg" :scanStatus="scanStatus" />
           </div>
         </div>
 
@@ -102,7 +110,7 @@
 
         <!-- View 3: Dedicated History & Analytics Page (Shown when activeTab === 'history') -->
         <div v-else-if="activeTab === 'history'">
-          <HistoryAnalyticsView :triggerToast="triggerToast" />
+          <HistoryAnalyticsView :scanLogs="scanLogs" :triggerToast="triggerToast" />
         </div>
 
         <!-- View 4: Dedicated Auditor AI / Konsultasi SNI (Shown when activeTab === 'ai-chat') -->
@@ -153,8 +161,10 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useEggSort } from './composables/useEggSort'
+import { subscribeAuthState } from './services/firebase'
+import LoginView from './components/LoginView.vue'
 import Sidebar from './components/Sidebar.vue'
 import TopNav from './components/TopNav.vue'
 import SubHeader from './components/SubHeader.vue'
@@ -174,6 +184,29 @@ import EggDecisionPopup from './components/EggDecisionPopup.vue'
 
 const showDetailModal = ref(false)
 const selectedEgg = ref(null)
+const authUser = ref(null)
+const authLoading = ref(true)
+let unsubscribeAuth = null
+
+onMounted(() => {
+  unsubscribeAuth = subscribeAuthState((user) => {
+    authUser.value = user
+    authLoading.value = false
+    if (user && operatorProfile?.value) {
+      const emailStr = user.email || operatorProfile.value.email || ''
+      const rawPrefix = (emailStr.split('@')[0] || 'operator').trim()
+      const derivedName = rawPrefix.charAt(0).toUpperCase() + rawPrefix.slice(1)
+      const finalName = user.displayName || derivedName
+      operatorProfile.value.email = emailStr
+      operatorProfile.value.fullName = finalName
+      operatorProfile.value.name = finalName
+    }
+  })
+})
+
+onUnmounted(() => {
+  if (typeof unsubscribeAuth === 'function') unsubscribeAuth()
+})
 
 // Fungsi untuk me-reset scroll seluruh window & container ke posisi paling atas
 const scrollToTop = () => {
@@ -199,11 +232,12 @@ const handleTabChange = (newTab) => {
 }
 
 const openEggDetail = (egg) => {
-  if (egg) {
-    selectedEgg.value = egg
-  } else {
-    selectedEgg.value = currentEgg.value
+  const target = egg || currentEgg.value
+  if (!target) {
+    triggerToast('Belum ada telur valid yang terdeteksi untuk melihat detail.')
+    return
   }
+  selectedEgg.value = target
   showDetailModal.value = true
 }
 
@@ -215,7 +249,6 @@ const {
   isEmergencyStop,
   triggerEmergencyStop,
   streamMode,
-  toggleStreamMode,
   isLedOn,
   fps,
   latency,
@@ -223,7 +256,6 @@ const {
   mqttFreq,
   activeTab,
   filterGrade,
-  isSnapshotting,
   toastMessage,
   showToast,
   triggerToast,
@@ -239,15 +271,21 @@ const {
   rejectPercent,
   rejectCapacity,
   currentEgg,
+  scanStatus,
+  sorterCycleStatus,
+  sorterGrade,
+  firebaseConnected,
   scanLogs,
   resetSession,
-  takeSnapshot,
+  clearCurrentScan,
   exportCSV,
   apiOnline,
   apiLoading,
   apiDevice,
   scanRealEgg,
-  esp32Url
+  esp32Url,
+  preprocessedImageUrl,
+  lightingAnalysis
 } = useEggSort()
 
 // Pantau setiap perubahan tab untuk memastikan tampilan selalu kembali ke paling atas
@@ -342,5 +380,31 @@ watch(activeTab, () => {
   .camera-inspect-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.auth-loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.auth-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(16, 185, 129, 0.25);
+  border-top-color: #10b981;
+  border-radius: 50%;
+  animation: authSpin 0.75s linear infinite;
+}
+
+@keyframes authSpin {
+  to { transform: rotate(360deg); }
 }
 </style>

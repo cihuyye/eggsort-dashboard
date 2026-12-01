@@ -19,19 +19,19 @@
 
       <div class="stats-overview-grid">
         <div class="stat-box">
-          <div class="stat-label">Rasio Kelolosan Mutu I (Grade A)</div>
+          <div class="stat-label">Rasio Grade A (Mutu I SNI)</div>
           <div class="stat-val text-green">{{ gradeAPercent }}%</div>
           <div class="stat-desc">Target industri: &gt; 70%</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Rasio Toleransi Mutu II (Grade B)</div>
+          <div class="stat-label">Rasio Grade B (Mutu II SNI)</div>
           <div class="stat-val text-blue">{{ gradeBPercent }}%</div>
-          <div class="stat-desc">Diarahkan ke jalur industri kue</div>
+          <div class="stat-desc">Diarahkan ke jalur Grade B / komersial</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Tingkat Penolakan (Reject)</div>
+          <div class="stat-label">Tingkat Grade C (Reject)</div>
           <div class="stat-val text-red">{{ rejectPercent }}%</div>
-          <div class="stat-desc">Di bawah ambang batas bahaya (10%)</div>
+          <div class="stat-desc">Mencakup Mutu III SNI &amp; kerabang retak</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Kecepatan Pemindaian Rata-Rata</div>
@@ -44,14 +44,14 @@
       <div class="distribution-card">
         <div class="dist-title">Distribusi Proporsi Grade Telur Sesi Ini</div>
         <div class="progress-bar-stacked">
-          <div class="bar-segment bar-a" :style="{ width: `${gradeAPercent}%` }" :title="`Grade A: ${gradeAPercent}%`"></div>
-          <div class="bar-segment bar-b" :style="{ width: `${gradeBPercent}%` }" :title="`Grade B: ${gradeBPercent}%`"></div>
-          <div class="bar-segment bar-c" :style="{ width: `${rejectPercent}%` }" :title="`Reject: ${rejectPercent}%`"></div>
+          <div class="bar-segment bar-a" :style="{ width: `${gradeAPercent}%` }" :title="`Grade A (Mutu I): ${gradeAPercent}%`"></div>
+          <div class="bar-segment bar-b" :style="{ width: `${gradeBPercent}%` }" :title="`Grade B (Mutu II): ${gradeBPercent}%`"></div>
+          <div class="bar-segment bar-c" :style="{ width: `${rejectPercent}%` }" :title="`Grade C (Reject): ${rejectPercent}%`"></div>
         </div>
         <div class="progress-legend">
-          <span class="legend-item"><span class="dot dot-a"></span> Grade A ({{ gradeACount }} butir)</span>
-          <span class="legend-item"><span class="dot dot-b"></span> Grade B ({{ gradeBCount }} butir)</span>
-          <span class="legend-item"><span class="dot dot-c"></span> Reject ({{ rejectCount }} butir)</span>
+          <span class="legend-item"><span class="dot dot-a"></span> Grade A / Mutu I ({{ gradeACount }} butir)</span>
+          <span class="legend-item"><span class="dot dot-b"></span> Grade B / Mutu II ({{ gradeBCount }} butir)</span>
+          <span class="legend-item"><span class="dot dot-c"></span> Grade C / Reject ({{ rejectCount }} butir)</span>
         </div>
       </div>
     </div>
@@ -111,7 +111,7 @@
         <div class="sni-section-alert">
           <div class="alert-icon">ℹ️</div>
           <div class="alert-text">
-            <strong>Catatan Standardisasi SNI 3926:2023 Pasal 5:</strong> Seluruh tingkatan mutu (Mutu I, II, dan III) <strong>wajib mensyaratkan kerabang UTUH</strong>. Telur dengan kerabang retak (cracked), bocor, busuk, atau terkontaminasi secara otomatis masuk kategori <strong>REJECT / AFKIR</strong> dan dilarang diedarkan sebagai telur konsumsi segar.
+            <strong>Acuan Resmi SNI 3926:2023 Pasal 5 &amp; Pemetaan Proyek 3-Jalur:</strong> Seluruh tingkatan mutu resmi SNI (Mutu I, II, dan III) <strong>wajib mensyaratkan kerabang UTUH</strong>. Telur retak/tidak utuh berada di luar syarat mutu (Afkir). Pada proyek sortir 3-jalur ini: <strong>Grade A = Mutu I</strong>, <strong>Grade B = Mutu II</strong>, sedangkan <strong>Mutu III SNI beserta telur retak digabung ke Grade C (Reject)</strong>.
           </div>
         </div>
 
@@ -121,159 +121,62 @@
               <tr>
                 <th style="width: 20%;">Faktor Mutu &amp; Parameter</th>
                 <th style="width: 20%;" class="th-grade-a">
-                  <div class="col-badge badge-mutu-1">MUTU I (Grade A)</div>
-                  <span class="th-sub">Kualitas Prima / Ritel Segar</span>
+                  <div class="col-badge badge-mutu-1">GRADE A (MUTU I SNI)</div>
+                  <span class="th-sub">Gate 1 • Kualitas Prima</span>
                 </th>
                 <th style="width: 20%;" class="th-grade-b">
-                  <div class="col-badge badge-mutu-2">MUTU II (Grade B)</div>
-                  <span class="th-sub">Komersial / Industri Olahan</span>
+                  <div class="col-badge badge-mutu-2">GRADE B (MUTU II SNI)</div>
+                  <span class="th-sub">Gate 2 • Komersial / Industri</span>
                 </th>
                 <th style="width: 20%;" class="th-grade-c">
-                  <div class="col-badge badge-mutu-3">MUTU III</div>
-                  <span class="th-sub">Batas Bawah Konsumsi</span>
+                  <div class="col-badge badge-mutu-3">MUTU III SNI (→ GRADE C)</div>
+                  <span class="th-sub">Di Proyek Ini → Jalur Reject</span>
                 </th>
                 <th style="width: 20%;" class="th-grade-reject">
-                  <div class="col-badge badge-reject">KRITERIA REJECT</div>
-                  <span class="th-sub">Afkir / Ditolak Konveyor</span>
+                  <div class="col-badge badge-reject">AFKIR / REJECT (GRADE C)</div>
+                  <span class="th-sub">Gate 3 • Di Luar Syarat Mutu SNI</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               <!-- Group 1: Kerabang -->
               <tr class="group-header-row">
-                <td colspan="5"><strong>1. KONDISI KERABANG (SHELL)</strong> — Diinspeksi oleh Kamera AI Multi-Sudut &amp; YOLOv8-seg</td>
+                <td colspan="5"><strong>1. KONDISI KERABANG (SHELL)</strong> — Diinspeksi oleh Kamera AI &amp; YOLOv8-seg</td>
               </tr>
               <tr>
                 <td><strong>a. Bentuk (Shape Index)</strong></td>
                 <td>Normal (SI 72 – 76)</td>
                 <td>Normal (SI 72 – 76)</td>
-                <td>Abnormal (SI &lt; 72 atau &gt; 76)</td>
+                <td>Abnormal (SI &lt; 72 atau &gt; 76) → <em>Grade C</em></td>
                 <td><span class="text-tag-reject">Deformasi ekstrem / rusak berat</span></td>
               </tr>
               <tr>
                 <td><strong>b. Kehalusan</strong></td>
-                <td>Halus &amp; rata</td>
                 <td>Halus</td>
-                <td>Boleh sedikit kasar</td>
+                <td>Halus</td>
+                <td>Boleh sedikit kasar → <em>Grade C</em></td>
                 <td><span class="text-tag-reject">Berkapur tebal / rapuh keropos</span></td>
               </tr>
               <tr>
                 <td><strong>c. Ketebalan</strong></td>
-                <td>Tebal (0,39 mm – 0,41 mm)</td>
-                <td>Sedang (0,30 mm – 0,36 mm)</td>
-                <td>Tipis (0,28 mm – 0,30 mm)</td>
-                <td><span class="text-tag-reject">Sangat tipis (&lt; 0,25 mm) / lunak</span></td>
+                <td>Tebal (0,39 – 0,41 mm)</td>
+                <td>Sedang (0,30 – 0,36 mm)</td>
+                <td>Tipis (0,28 – 0,30 mm) → <em>Grade C</em></td>
+                <td><span class="text-tag-reject">Sangat tipis (&lt; 0,28 mm) / lunak</span></td>
               </tr>
               <tr>
                 <td><strong>d. Keutuhan</strong></td>
                 <td><span class="text-tag-ok">Utuh</span></td>
                 <td><span class="text-tag-ok">Utuh</span></td>
                 <td><span class="text-tag-ok">Utuh</span></td>
-                <td><span class="text-tag-reject font-bold">Retak (cracked), bocor, remuk</span></td>
+                <td><span class="text-tag-reject font-bold">Tidak utuh / retak (halus/kasar/pecah)</span></td>
               </tr>
               <tr>
                 <td><strong>e. Kebersihan</strong></td>
-                <td>Bersih bebas noda kotoran</td>
-                <td>Boleh sedikit noda (maks. 1/32 luas)</td>
-                <td>Boleh banyak noda (maks. 1/16 luas)</td>
-                <td><span class="text-tag-reject">Kotoran feses pekat &gt; 1/16 luas</span></td>
-              </tr>
-
-              <!-- Group 2: Kantung Udara -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>2. KONDISI KANTUNG UDARA (AIR CELL)</strong> — Diinspeksi Peneropongan (Candling)</td>
-              </tr>
-              <tr>
-                <td><strong>a. Kedalaman</strong></td>
-                <td>&lt; 0,5 cm (Sangat segar)</td>
-                <td>0,5 cm – 0,9 cm (Segar menengah)</td>
-                <td>&gt; 0,9 cm (Simpan lama)</td>
-                <td><span class="text-tag-reject">Kantung rusak / &gt; 1,2 cm (Busuk)</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Kebebasan Bergerak</strong></td>
-                <td>Tetap di tempat (Stabil)</td>
-                <td>Boleh bebas bergerak</td>
-                <td>Boleh bebas &amp; bergelembung</td>
-                <td><span class="text-tag-reject">Gelembung pecah mencemari putih telur</span></td>
-              </tr>
-
-              <!-- Group 3: Putih Telur -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>3. KONDISI PUTIH TELUR (ALBUMIN)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Kebersihan</strong></td>
-                <td>Bebas benda asing</td>
-                <td>Bebas benda asing</td>
-                <td>Boleh sedikit ada benda asing</td>
-                <td><span class="text-tag-reject">Cemaran jamur, ulat, kotoran dalam</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Kekentalan</strong></td>
-                <td>Kental (Firm)</td>
-                <td>Boleh sedikit encer</td>
-                <td>Boleh encer (kuning belum campur)</td>
-                <td><span class="text-tag-reject">Encer berair total (Watery rot)</span></td>
-              </tr>
-              <tr>
-                <td><strong>c. Indeks Putih Telur</strong></td>
-                <td>0,134 – 0,175</td>
-                <td>0,092 – 0,133</td>
-                <td>0,050 – 0,091</td>
-                <td><span class="text-tag-reject">&lt; 0,050 (Struktur rusak)</span></td>
-              </tr>
-
-              <!-- Group 4: Kuning Telur -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>4. KONDISI KUNING TELUR (YOLK)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Bentuk</strong></td>
-                <td>Bulat sempurna</td>
-                <td>Bulat</td>
-                <td>Boleh agak pipih / oval</td>
-                <td><span class="text-tag-reject">Membran vitelin robek / pecah</span></td>
-              </tr>
-              <tr>
-                <td><strong>b. Posisi</strong></td>
-                <td>Tepat di tengah</td>
-                <td>Sedikit bergeser dari tengah</td>
-                <td>Boleh agak kepinggiran</td>
-                <td><span class="text-tag-reject">Melekat di kerabang (Stuck yolk)</span></td>
-              </tr>
-              <tr>
-                <td><strong>c. Penampakan Batas</strong></td>
-                <td>Tidak jelas (Tertutup albumin kental)</td>
-                <td>Agak jelas</td>
-                <td>Jelas terlihat</td>
-                <td><span class="text-tag-reject">Bercak embrionik / batas hitam</span></td>
-              </tr>
-              <tr>
-                <td><strong>d. Kebersihan</strong></td>
-                <td>Bersih</td>
-                <td>Bersih</td>
-                <td>Bersih</td>
-                <td><span class="text-tag-reject">Bercak darah (blood spot) &gt; 2 mm</span></td>
-              </tr>
-              <tr>
-                <td><strong>e. Indeks Kuning Telur</strong></td>
-                <td>0,458 – 0,521</td>
-                <td>0,394 – 0,457</td>
-                <td>0,330 – 0,393</td>
-                <td><span class="text-tag-reject">&lt; 0,330 (Degradasi parah)</span></td>
-              </tr>
-
-              <!-- Group 5: Bau -->
-              <tr class="group-header-row">
-                <td colspan="5"><strong>5. BAU (ODOR)</strong></td>
-              </tr>
-              <tr>
-                <td><strong>a. Aroma</strong></td>
-                <td>Khas telur segar</td>
-                <td>Khas telur segar</td>
-                <td>Khas telur segar</td>
-                <td><span class="text-tag-reject">Bau busuk, amonia, asam abnormal</span></td>
+                <td>Bersih (bebas noda &amp; kotoran)</td>
+                <td>Boleh sedikit noda (maks. 1/32 luas, tanpa kotoran)</td>
+                <td>Boleh banyak noda (maks. 1/16 luas, tanpa kotoran) → <em>Grade C</em></td>
+                <td><span class="text-tag-reject">Noda &gt; 1/16 luas atau ditemukan kotoran</span></td>
               </tr>
             </tbody>
           </table>
@@ -314,7 +217,7 @@
                 <div class="weight-badge badge-large">BESAR</div>
                 <div class="weight-spec">
                   <div class="weight-range">&gt; 60 gram</div>
-                  <div class="weight-desc">Kategori jumbo/premium dari ayam fase puncak produksi.</div>
+                  <div class="weight-desc">Kategori bobot besar resmi Pasal 4.2.c SNI 3926:2023.</div>
                 </div>
               </div>
             </div>
@@ -323,7 +226,7 @@
               <span class="formula-label">📐 Metode Estimasi OpenCV Kamera:</span>
               <p class="formula-text">
                 Volume dihitung dengan pendekatan ellipsoid: <code>V = (π / 6) × L × W²</code> (cm³).
-                Estimasi bobot = <code>V × 1,035 g/cm³</code> (massa jenis telur segar SNI).
+                Estimasi bobot = <code>V × 1,035 g/cm³</code> (massa jenis rata-rata telur segar).
               </p>
             </div>
           </div>
@@ -333,8 +236,8 @@
             <div class="card-top-header">
               <div class="card-icon-box blue">🔬</div>
               <div>
-                <h3 class="card-h3">Persyaratan Mutu Mikrobiologi (Tabel 2)</h3>
-                <span class="card-subtitle">Batas Maksimum Cemaran Mikroba Telur Konsumsi</span>
+                <h3 class="card-h3">Persyaratan Mutu Mikrobiologi (Tabel 2 &amp; Pasal 7.2)</h3>
+                <span class="card-subtitle">Batas Maksimum Cemaran Mikroba Telur Konsumsi (n=5)</span>
               </div>
             </div>
 
@@ -342,40 +245,40 @@
               <thead>
                 <tr>
                   <th>Jenis Cemaran Mikroba</th>
-                  <th>Batas Maksimum SNI</th>
-                  <th>Metode / Tindakan</th>
+                  <th>Batas SNI (m / M)</th>
+                  <th>Metode Uji Resmi (Pasal 7.2)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>
                     <strong>Angka Lempeng Total (ALT)</strong>
-                    <div class="param-sub">Bakteri mesofilik aerob</div>
+                    <div class="param-sub">n=5, c=2 | cfu/g</div>
                   </td>
-                  <td><span class="mono-badge">1 × 10⁵ koloni/g (cfu/g)</span></td>
-                  <td>SNI ISO 4833-1 (Reject jika melebihi)</td>
+                  <td><span class="mono-badge">m: 1×10³ | M: 1×10⁵ cfu/g</span></td>
+                  <td>SNI 2897</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Enterobacteriaceae</strong>
-                    <div class="param-sub">Indikator higienitas &amp; sanitasi</div>
+                    <div class="param-sub">n=5, c=2 | cfu/g</div>
                   </td>
-                  <td><span class="mono-badge">1 × 10² koloni/g (cfu/g)</span></td>
-                  <td>SNI ISO 21528-2 (Reject jika melebihi)</td>
+                  <td><span class="mono-badge">m: 1×10¹ | M: 1×10² cfu/g</span></td>
+                  <td>SNI ISO 21528-2</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Salmonella spp.</strong>
-                    <div class="param-sub">Bakteri patogen enteric berbahaya</div>
+                    <div class="param-sub">n=5, c=0 | Per 25 g</div>
                   </td>
                   <td><span class="mono-badge danger">Negatif / 25 g</span></td>
-                  <td>SNI ISO 6579-1 (Toleransi 0 - Wajib Afkir)</td>
+                  <td>SNI 2897 <em>(Tabel 3: SNI ISO 6579-1)</em></td>
                 </tr>
               </tbody>
             </table>
 
             <div class="sni-note-box danger-note">
-              <span class="note-bold">⚠️ Bahaya Kerabang Retak:</span> Kerabang yang retak (cracked) menghilangkan lapisan proteksi kutikula, membuka celah masuk bagi <em>Salmonella</em> dan <em>Enterobacteriaceae</em> ke dalam cairan telur. Inilah dasar ilmiah mengapa YOLOv8-seg memprogram penolakan mutlak untuk setiap retakan.
+              <span class="note-bold">⚠️ Bahaya Kerabang Retak:</span> Kerabang yang retak (cracked) menghilangkan proteksi fisik terhadap cemaran <em>Salmonella spp.</em> dan <em>Enterobacteriaceae</em>. Oleh karena itu YOLOv8-seg otomatis mengarahkan kerabang retak ke jalur Grade C (Reject).
             </div>
           </div>
         </div>
@@ -389,41 +292,41 @@
             <div class="reg-icon">📦</div>
             <h4 class="reg-title">Pengemasan (Pasal 8)</h4>
             <ul class="reg-list">
-              <li>Wadah pengemas harus bersih, kering, tidak berbau, dan berventilasi cukup.</li>
-              <li>Material kemasan (pulp karton/plastik berpori) harus melindungi telur dari benturan fisik dan cemaran lingkungan.</li>
-              <li>Desain wadah memisahkan tiap butir telur agar tidak terjadi gesekan langsung di atas konveyor dan rak pajang.</li>
+              <li>Telur dikemas dalam kemasan yang <strong>tidak mengakibatkan kerusakan telur selama penyimpanan dan pengangkutan</strong> (ketentuan resmi Pasal 8 SNI 3926:2023).</li>
+              <li>Desain sekat wadah memisahkan tiap butir telur agar aman dari benturan fisik selama distribusi konveyor dan transportasi.</li>
             </ul>
           </div>
 
           <!-- Card 2: Pelabelan Resmi NKV -->
           <div class="regulation-card">
             <div class="reg-icon">🏷️</div>
-            <h4 class="reg-title">Pelabelan Resmi (Pasal 9)</h4>
-            <p class="reg-desc">Setiap kemasan ritel beredar wajib mencantumkan informasi:</p>
+            <h4 class="reg-title">Pelabelan Resmi (Pasal 9 — 9 Item Wajib)</h4>
+            <p class="reg-desc">Informasi pada label kemasan minimal mencantumkan:</p>
             <div class="label-items-grid">
-              <span class="label-chip">1. Nama Produk</span>
-              <span class="label-chip">2. Merk Dagang</span>
-              <span class="label-chip">3. Tanggal Produksi</span>
-              <span class="label-chip">4. Tgl Kadaluarsa (Best Before)</span>
-              <span class="label-chip">5. Produsen / Distributor</span>
-              <span class="label-chip">6. Jumlah Butir / Berat</span>
-              <span class="label-chip chip-highlight">7. No. Izin Edar / NKV</span>
-              <span class="label-chip chip-highlight">8. Tingkatan Mutu (I/II/III)</span>
+              <span class="label-chip">1. Nama produk</span>
+              <span class="label-chip">2. Merk dagang</span>
+              <span class="label-chip">3. Tanggal produksi</span>
+              <span class="label-chip">4. Baik digunakan sebelum (Best Before)</span>
+              <span class="label-chip">5. Nama &amp; alamat produsen</span>
+              <span class="label-chip">6. Jumlah butir</span>
+              <span class="label-chip chip-highlight">7. NKV</span>
+              <span class="label-chip chip-highlight">8. No. registrasi produk hewan</span>
+              <span class="label-chip chip-highlight">9. Tingkatan mutu</span>
             </div>
           </div>
 
           <!-- Card 3: Penyimpanan -->
           <div class="regulation-card">
-            <div class="reg-icon">❄️</div>
+            <div class="reg-icon">🌡️</div>
             <h4 class="reg-title">Penyimpanan (Pasal 10)</h4>
             <ul class="reg-list">
               <li>
-                <strong>Suhu Ruang:</strong> Maksimal <strong>30°C</strong> dengan Kelembaban Relatif (RH) maksimal <strong>90%</strong>.
+                <strong>Ketentuan Resmi SNI 3926:2023 Pasal 10:</strong> Penyimpanan telur konsumsi dilakukan pada <strong>suhu ruang maksimum 30°C</strong> dengan <strong>kelembaban maksimum 90%</strong>.
               </li>
               <li>
-                <strong>Penyimpanan Dingin (Cold Storage):</strong> Suhu <strong>4°C – 7°C</strong> dengan RH <strong>70% – 80%</strong> untuk mempertahankan kesegaran hingga 30 hari.
+                Pastikan ruang penyimpanan bersih, kering, dan bersirkulasi udara baik agar suhu ruang tetap berada di bawah ambang 30°C.
               </li>
-              <li>Hindari paparan sinar matahari langsung dan simpan dengan posisi tumpul di atas (kantung udara berada di atas).</li>
+              <li>Hindari paparan sinar matahari langsung dan simpan dengan posisi bagian tumpul di atas.</li>
             </ul>
           </div>
         </div>
@@ -438,49 +341,49 @@
                 <th>Modul Sistem EggSort-AI</th>
                 <th>Parameter yang Diukur</th>
                 <th>Klausul Acuan SNI 3926:2023</th>
-                <th>Logika Keputusan Otomatis</th>
+                <th>Logika Keputusan 3-Jalur</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Model YOLOv8-seg Multi-Angle</strong></td>
-                <td>Integritas cangkang 360° (good, dirt, cracked)</td>
+                <td><strong>Model YOLOv8-seg</strong></td>
+                <td>Integritas &amp; kebersihan kerabang (good, dirt, cracked)</td>
                 <td>Pasal 5 Tabel 1 Poin 1.d (Keutuhan) &amp; 1.e (Kebersihan)</td>
                 <td>
-                  <span class="text-green font-bold">Good</span> ➔ Mutu I;
-                  <span class="text-blue font-bold">Dirt</span> ➔ Mutu II;
-                  <span class="text-red font-bold">Cracked</span> ➔ REJECT (Ejector Aktif)
+                  <span class="text-green font-bold">Good</span> (+ SI Normal) ➔ Grade A (Mutu I);
+                  <span class="text-blue font-bold">Dirt ≤ 1/32</span> (+ SI Normal) ➔ Grade B (Mutu II);
+                  <span class="text-red font-bold">Cracked / Dirt &gt; 1/32</span> ➔ Grade C (Reject)
                 </td>
               </tr>
               <tr>
                 <td><strong>OpenCV Ellipse Fitting</strong></td>
                 <td>Panjang (L), Lebar (W), Shape Index (SI = W/L × 100%)</td>
-                <td>Pasal 5 Tabel 1 Poin 1.a (Bentuk Kerabang)</td>
+                <td>Pasal 5 Tabel 1 Poin 1.a (Bentuk) &amp; Lampiran A.1.1.3.1</td>
                 <td>
-                  SI 72% – 76% ➔ Bentuk Normal (Mutu I &amp; II);
-                  SI &lt; 72% atau &gt; 76% ➔ Mutu III
+                  SI 72% – 76% ➔ Bentuk Normal (Grade A &amp; Grade B);
+                  SI &lt; 72% atau &gt; 76% ➔ Abnormal (Mutu III SNI → dialihkan ke Grade C / Reject)
                 </td>
               </tr>
               <tr>
                 <td><strong>Estimasi Massa Jenis OpenCV</strong></td>
-                <td>Volume ellipsoid dan estimasi berat (gram)</td>
+                <td>Volume elipsoid dan estimasi bobot (gram)</td>
                 <td>Pasal 4.2 (Klasifikasi Bobot)</td>
                 <td>
                   &lt; 50g (Kecil); 50g – 60g (Sedang); &gt; 60g (Besar)
                 </td>
               </tr>
               <tr>
-                <td><strong>Candling Vision Simulator</strong></td>
-                <td>Kedalaman kantung udara (cm) &amp; rasio bercak gelap</td>
-                <td>Pasal 5 Tabel 1 Poin 2 (Kantung Udara) &amp; Poin 3-4 (Isi Telur)</td>
+                <td><strong>Inspeksi Kamera Eksternal</strong></td>
+                <td>Analisis cangkang luar: bentuk, kebersihan, keutuhan, warna</td>
+                <td>Pasal 5 Tabel 1 Poin 1 (Kondisi Kerabang)</td>
                 <td>
-                  &lt; 0,5 cm ➔ Mutu I; 0,5 – 0,9 cm ➔ Mutu II; &gt; 0,9 cm atau dark spot &gt; 3% ➔ REJECT
+                  Utuh &amp; bersih ➔ Mutu I/II/III; Retak/bocor/kotor parah ➔ REJECT
                 </td>
               </tr>
               <tr>
                 <td><strong>Google Gemini LLM Auditor</strong></td>
                 <td>Analisis naratif kepatuhan standar komprehensif</td>
-                <td>Seluruh Ketentuan SNI 3926:2023 (Tabel 1, Tabel 2, Pasal 8-10)</td>
+                <td>Ketentuan SNI 3926:2023 (Pasal 4.2, Tabel 1, Tabel 2, Pasal 8–10)</td>
                 <td>
                   Menghasilkan penjelasan naratif auditor dan menjawab pertanyaan operator secara interaktif
                 </td>
@@ -499,13 +402,13 @@ import SimulatorView from './SimulatorView.vue'
 
 const props = defineProps({
   activeTab: { type: String, required: true },
-  gradeAPercent: { type: String, default: '76.0' },
-  gradeBPercent: { type: String, default: '17.3' },
-  rejectPercent: { type: String, default: '6.7' },
-  gradeACount: { type: Number, default: 1085 },
-  gradeBCount: { type: Number, default: 247 },
-  rejectCount: { type: Number, default: 96 },
-  speedPerMin: { type: Number, default: 45 },
+  gradeAPercent: { type: String, default: '0.0' },
+  gradeBPercent: { type: String, default: '0.0' },
+  rejectPercent: { type: String, default: '0.0' },
+  gradeACount: { type: Number, default: 0 },
+  gradeBCount: { type: Number, default: 0 },
+  rejectCount: { type: Number, default: 0 },
+  speedPerMin: { type: Number, default: 0 },
   exportCSV: { type: Function, required: true },
   triggerToast: { type: Function, required: true }
 })

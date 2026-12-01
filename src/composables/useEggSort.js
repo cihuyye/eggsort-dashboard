@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { eggApiService } from '../services/eggApiService'
+import { subscribeToPath, writeToPath } from '../services/firebase'
 
 export function useEggSort() {
   // Theme state: 'light' or 'dark'
@@ -19,20 +20,25 @@ export function useEggSort() {
     applyTheme(theme.value === 'dark' ? 'light' : 'dark')
   }
 
-  // System & Telemetry State
-  const isAutoMode = ref(true)
+  // System & Telemetry State (hanya terisi dari aktivitas ril)
+  const isAutoMode = ref(false)
   const isEmergencyStop = ref(false)
-  const streamMode = ref('top') // 'top' (cangkang luar) or 'candling' (peneropongan)
-  const isLedOn = ref(true)
-  const fps = ref(29.8)
-  const latency = ref(14)
-  const inferenceTime = ref(14.2)
-  const mqttFreq = ref(108)
+  const streamMode = ref('top') // 'top' (cangkang luar / eksternal)
+  const isLedOn = ref(false)
+  const fps = ref(0)
+  const latency = ref(0)
+  const inferenceTime = ref(0)
+  const mqttFreq = ref(0)
   const activeTab = ref('dashboard') // 'dashboard', 'history', 'calibration', 'settings', 'profile'
   const filterGrade = ref('ALL') // 'ALL', 'GRADE A', 'GRADE B', 'REJECT'
-  const isSnapshotting = ref(false)
   const toastMessage = ref('')
   const showToast = ref(false)
+  const preprocessedImageUrl = ref(null)
+  const lightingAnalysis = ref(null)
+  const scanStatus = ref('idle') // 'idle' | 'egg' | 'not_egg'
+  const sorterCycleStatus = ref('IDLE') // 'IDLE' | 'READY_TO_CAPTURE' | 'PROCESSING' | 'DONE'
+  const sorterGrade = ref('NONE')
+  const firebaseConnected = ref(false)
 
   // API Backend States (Integrasi Flask API D:\Egg Sorting System\app_flask.py)
   const apiOnline = ref(false)
@@ -41,7 +47,7 @@ export function useEggSort() {
   const apiUrl = ref(eggApiService.getBaseUrl())
 
   // ESP32-CAM URL — ganti sesuai IP perangkat di jaringan lokal
-  const esp32Url = ref('http://192.168.18.141')
+  const esp32Url = ref('http://192.168.1.11')
 
   const triggerToast = (msg) => {
     toastMessage.value = msg
@@ -56,7 +62,7 @@ export function useEggSort() {
     fullName: 'Ahmad Fauzi',
     titleDegree: '',
     roleTag: 'Aktif',
-    email: 'operator@polije.ac.id',
+    email: 'operator@gmail.com',
     phone: '+62 812-3456-7890',
     shift: 'Operator Workstation',
     institution: 'Politeknik Negeri Jember',
@@ -71,13 +77,24 @@ export function useEggSort() {
     triggerToast('Profil operator berhasil diperbarui!')
   }
 
-  // KPI Statistics
-  const totalScanned = ref(1428)
-  const gradeACount = ref(1085)
-  const gradeBCount = ref(247)
-  const rejectCount = ref(96)
-  const speedPerMin = ref(45)
-  const rejectCapacity = ref(12)
+  const SESSION_STORAGE_KEY = 'eggsort_session_v1'
+  const loadSavedSession = () => {
+    try {
+      const raw = localStorage.getItem(SESSION_STORAGE_KEY)
+      return raw ? JSON.parse(raw) : null
+    } catch {
+      return null
+    }
+  }
+  const savedSession = loadSavedSession()
+
+  // KPI Statistics — dimuat dari sesi tersimpan agar tidak hilang saat refresh
+  const totalScanned = ref(Number(savedSession?.totalScanned || 0))
+  const gradeACount = ref(Number(savedSession?.gradeACount || 0))
+  const gradeBCount = ref(Number(savedSession?.gradeBCount || 0))
+  const rejectCount = ref(Number(savedSession?.rejectCount || 0))
+  const speedPerMin = ref(0)
+  const rejectCapacity = ref(Number(savedSession?.rejectCapacity || 0))
 
   const gradeAPercent = computed(() => {
     if (!totalScanned.value) return '0.0'
@@ -94,108 +111,36 @@ export function useEggSort() {
     return ((rejectCount.value / totalScanned.value) * 100).toFixed(1)
   })
 
-  // Current Egg Realtime Inspection
-  const currentEgg = ref({
-    eggId: '#EGG-1428',
-    grade: 'GRADE A',
-    gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
-    confidence: 98.42,
-    yoloProbability: 0.984,
-    actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-    sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel. Simpan suhu ruang ≤ 30°C (Pasal 10).',
-    triggerTime: '135ms',
-    yoloDefectClass: 'Nihil',
-    yoloDefectScore: 0.01,
-    length: 58.2,
-    lengthPx: 412,
-    width: 43.1,
-    widthPx: 305,
-    shapeIndex: 74.05,
-    meanBrightness: 142.6,
-    airDepthCm: 0.32,
-    shellIntegrity: 'Bersih',
-    shellIntegritySub: 'Utuh, Halus, Tebal, Bebas Noda (SNI 3926:2023 Tabel 1)',
-    internalHaugh: 'HU - 82',
-    internalHaughSub: 'Kualitas Segar Mutu I / Kuning Telur di Tengah',
-    imageUrl: null,
-    detections: [],
-    criteria: [
-      {
-        title: 'Keutuhan & Kebersihan Kerabang',
-        desc: 'Cangkang utuh & bersih tanpa retak (YOLOv8-seg Score 0.01 < ambang 0.25 - SNI Tabel 1)',
-        passed: true
-      },
-      {
-        title: 'Indeks Bentuk (SI 72% - 76%)',
-        desc: 'Nilai Shape Index 74.05% berada tepat dalam standar mutu SNI (72% - 76%)',
-        passed: true
-      },
-      {
-        title: 'Kantung Udara & Candling (< 0.5 cm)',
-        desc: 'Kedalaman kantung udara 0.32 cm tetap di tempat, bebas bercak darah / benda asing',
-        passed: true
-      }
-    ]
-  })
+  // Current Egg Realtime Inspection — kosong saat startup, diisi hanya setelah scan real
+  const currentEgg = ref(null)
 
-  // Scan Log History
-  const scanLogs = ref([
-    {
-      time: '10:42:19',
-      eggId: '#EGG-1428',
-      dimensions: '58.2 × 43.1 mm',
-      shapeIndex: '74.05%',
-      meanBrightness: '142.6',
-      defectDetection: '✔ Nihil (0.01)',
-      defectType: 'good',
-      finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
-    },
-    {
-      time: '10:42:16',
-      eggId: '#EGG-1427',
-      dimensions: '57.9 × 43.4 mm',
-      shapeIndex: '74.95%',
-      meanBrightness: '139.2',
-      defectDetection: '✔ Nihil (0.01)',
-      defectType: 'good',
-      finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
-    },
-    {
-      time: '10:42:14',
-      eggId: '#EGG-1426',
-      dimensions: '62.1 × 42.0 mm',
-      shapeIndex: '67.63%',
-      meanBrightness: '134.0',
-      defectDetection: '⊘ SI Lonjong',
-      defectType: 'dirt',
-      finalGrade: 'GRADE B',
-      actuator: 'Gate 2 → Bin B'
-    },
-    {
-      time: '10:42:12',
-      eggId: '#EGG-1425',
-      dimensions: '54.0 × 44.8 mm',
-      shapeIndex: '82.96%',
-      meanBrightness: '112.4',
-      defectDetection: '⚠ Retak Mikro (0.89)',
-      defectType: 'cracked',
-      finalGrade: 'REJECT',
-      actuator: 'Reject Ejector → Akhir'
-    },
-    {
-      time: '10:42:10',
-      eggId: '#EGG-1424',
-      dimensions: '58.5 × 43.6 mm',
-      shapeIndex: '74.52%',
-      meanBrightness: '144.1',
-      defectDetection: '✔ Nihil (0.01)',
-      defectType: 'good',
-      finalGrade: 'GRADE A',
-      actuator: 'Gate 1 → Bin A'
+  // Scan Log History — tersimpan di localStorage hingga Reset Sesi
+  const scanLogs = ref(Array.isArray(savedSession?.scanLogs) ? savedSession.scanLogs : [])
+
+  const saveSessionToStorage = () => {
+    const payload = {
+      totalScanned: totalScanned.value,
+      gradeACount: gradeACount.value,
+      gradeBCount: gradeBCount.value,
+      rejectCount: rejectCount.value,
+      rejectCapacity: rejectCapacity.value,
+      lastProcessedCaptureId,
+      scanLogs: scanLogs.value
     }
-  ])
+    try {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload))
+    } catch {
+      try {
+        const trimmedLogs = scanLogs.value.map((item, idx) => {
+          if (idx < 20) return { ...item, imageUrl: null }
+          return { ...item, imageUrl: null, preprocessedImageUrl: null }
+        })
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...payload, scanLogs: trimmedLogs }))
+      } catch {
+        // Abaikan jika penyimpanan browser penuh
+      }
+    }
+  }
 
   const filteredLogs = computed(() => {
     if (filterGrade.value === 'ALL') return scanLogs.value
@@ -203,43 +148,67 @@ export function useEggSort() {
   })
 
   // Action Handlers
-  const toggleAutoMode = () => {
-    isAutoMode.value = !isAutoMode.value
-    triggerToast(isAutoMode.value ? 'Mesin Berjalan (Mode Otomatis Aktif)' : 'Mesin Dihentikan (Stop Mesin)')
-  }
-
-  const triggerEmergencyStop = () => {
-    isEmergencyStop.value = !isEmergencyStop.value
-    if (isEmergencyStop.value) {
-      isAutoMode.value = false
-      triggerToast('⚠ EMERGENCY STOP DIAKTIFKAN! Konveyor & aktuator berhenti.')
-    } else {
-      triggerToast('Emergency Stop dilepas. Silakan aktifkan kembali mode otomatis.')
+  const toggleAutoMode = async () => {
+    const nextState = !isAutoMode.value
+    isAutoMode.value = nextState
+    try {
+      await writeToPath('sorter/system_active', nextState)
+      if (!nextState) {
+        await writeToPath('sorter/status', 'IDLE')
+      }
+      triggerToast(nextState ? 'Mesin & Konveyor DIJALANKAN (Mode Otomatis Aktif)' : 'Mesin & Konveyor DIMATIKAN (Standby)')
+    } catch (err) {
+      isAutoMode.value = !nextState
+      console.error('[Firebase Toggle Error]:', err)
+      triggerToast('Gagal mengirim perintah Toggle ke Firebase!')
     }
   }
 
-  const resetSession = () => {
+  const triggerEmergencyStop = async () => {
+    isEmergencyStop.value = !isEmergencyStop.value
+    if (isEmergencyStop.value) {
+      isAutoMode.value = false
+      try {
+        await writeToPath('sorter/system_active', false)
+        await writeToPath('sorter/status', 'IDLE')
+      } catch (err) {
+        console.error('[Firebase Emergency Stop Error]:', err)
+      }
+      triggerToast('⚠ EMERGENCY STOP DIAKTIFKAN! Konveyor & aktuator berhenti.')
+    } else {
+      triggerToast('Emergency Stop dilepas. Silakan aktifkan kembali toggle sistem.')
+    }
+  }
+
+  const scanTimestamps = []
+  let lastProcessedCaptureId = savedSession?.lastProcessedCaptureId || null
+  let initializedFromFirebase = Boolean(savedSession?.lastProcessedCaptureId)
+  let unsubscribeSorter = null
+
+  const clearCurrentScan = () => {
+    currentEgg.value = null
+    scanStatus.value = 'idle'
+    preprocessedImageUrl.value = null
+    lightingAnalysis.value = null
+  }
+
+  const resetSession = async () => {
     // Modal konfirmasi sekarang handled by ResetSessionModal di SubHeader.vue
     totalScanned.value = 0
     gradeACount.value = 0
     gradeBCount.value = 0
     rejectCount.value = 0
     rejectCapacity.value = 0
+    speedPerMin.value = 0
+    latency.value = 0
+    inferenceTime.value = 0
+    scanTimestamps.length = 0
     scanLogs.value = []
+    lastProcessedCaptureId = null
+    localStorage.removeItem(SESSION_STORAGE_KEY)
+    clearCurrentScan()
+    await eggApiService.resetSorterState()
     triggerToast('Sesi pemindaian berhasil di-reset ke nol.')
-  }
-
-  const toggleStreamMode = () => {
-    streamMode.value = streamMode.value === 'top' ? 'candling' : 'top'
-    triggerToast(streamMode.value === 'top' ? 'Beralih ke Kamera Top-Light (Cangkang)' : 'Beralih ke Kamera Candling (Interior)')
-  }
-
-  const takeSnapshot = () => {
-    isSnapshotting.value = true
-    triggerToast(`Snapshot ${currentEgg.value.eggId} berhasil diambil & diproses.`)
-    setTimeout(() => {
-      isSnapshotting.value = false
-    }, 400)
   }
 
   const exportCSV = () => {
@@ -269,15 +238,6 @@ export function useEggSort() {
     // Toast success notification handled by ScanLogTable.vue
   }
 
-  // Jeda simulasi sementara saat scan foto real aktif
-  let pauseSimulationTimer = null
-  const pauseSimulation = (ms = 25000) => {
-    if (pauseSimulationTimer) clearTimeout(pauseSimulationTimer)
-    pauseSimulationTimer = setTimeout(() => {
-      pauseSimulationTimer = null
-    }, ms)
-  }
-
   // ============================================================================
   // INTEGRASI API REALTIME (FLASK BACKEND YOLOv8-seg + OPENCV)
   // ============================================================================
@@ -289,373 +249,267 @@ export function useEggSort() {
     }
   }
 
-  // Fungsi utama untuk memproses citra telur dari kamera atau upload
+  // Helper bersama untuk menerapkan hasil inspeksi dari API /api/v1/predict maupun Firebase Real-time
+  const applyInspectionResult = (res, resolvedImageUrl = null, source = 'api', remoteStats = null) => {
+    const summary = res.summary_360 || {}
+    const geo = res.opencv_geometry_inspection || {}
+    const decision = res.final_grading_decision || {}
+    const angles = res.angles || []
+
+    const elapsedMs = res.clientLatencyMs ?? res.inference_ms ?? 0
+    latency.value = Math.round(elapsedMs)
+    inferenceTime.value = res.inference_ms ? +Number(res.inference_ms).toFixed(1) : (elapsedMs ? +(elapsedMs * 0.75).toFixed(1) : 0)
+
+    if (res.preprocessed_image) {
+      preprocessedImageUrl.value = res.preprocessed_image
+    }
+    if (res.lighting_analysis) {
+      lightingAnalysis.value = res.lighting_analysis
+    }
+
+    const code = decision.grade_code || res.grade_code || 'NOT_EGG'
+
+    // JIKA BUKAN TELUR: Kosongkan seluruh hasil telur & JANGAN masukkan ke histori/counter
+    if (res.is_egg === false || code === 'NOT_EGG') {
+      currentEgg.value = null
+      scanStatus.value = 'not_egg'
+      triggerToast('⚠️ Objek pada citra bukan telur ayam valid. Semua parameter dikosongkan.')
+      return res
+    }
+
+    let mappedGrade = 'GRADE A'
+    if (code === 'MUTU_I') {
+      mappedGrade = 'GRADE A'
+    } else if (code === 'MUTU_II') {
+      mappedGrade = 'GRADE B'
+    } else {
+      mappedGrade = 'REJECT'
+    }
+
+    // Selalu sinkronkan counter KPI Dashboard dengan sesi aktif (scanLogs)
+    // agar sama persis dengan perhitungan di halaman Riwayat & Analitik
+    if (mappedGrade === 'GRADE A') gradeACount.value += 1
+    else if (mappedGrade === 'GRADE B') gradeBCount.value += 1
+    else {
+      rejectCount.value += 1
+      rejectCapacity.value = Math.min(100, rejectCount.value)
+    }
+    totalScanned.value += 1
+
+    scanStatus.value = 'egg'
+
+    const now = new Date()
+    const nowMs = now.getTime()
+    scanTimestamps.push(nowMs)
+    while (scanTimestamps.length > 0 && nowMs - scanTimestamps[0] > 60000) {
+      scanTimestamps.shift()
+    }
+    speedPerMin.value = scanTimestamps.length
+
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
+    const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`
+    const eggIdStr = `#EGG-${String(totalScanned.value).padStart(4, '0')}`
+
+    const dominantDefect = summary.dominant_defect || 'good'
+    const rawConf = typeof summary.confidence === 'number' ? summary.confidence : 0
+    const confScore = +(rawConf * 100).toFixed(1)
+
+    const lengthMm = Number(geo.length_mm || 0)
+    const widthMm = Number(geo.width_mm || 0)
+    const lengthPx = lengthMm ? Math.round(lengthMm / 0.120) : 0
+    const widthPx = widthMm ? Math.round(widthMm / 0.120) : 0
+    const esiPct = Number(geo.esi_percentage || 0)
+    const weightG = Number(geo.estimated_weight_gram || 0)
+    const meanBright = typeof res.lighting_analysis?.mean_brightness === 'number'
+      ? +res.lighting_analysis.mean_brightness.toFixed(1)
+      : 0
+
+    const detections = angles.length > 0 ? (angles[0].detections || []) : []
+
+    const gradeLabelText = mappedGrade === 'GRADE A'
+      ? 'MUTU I: KONSUMSI SEGAR / SUPER'
+      : (mappedGrade === 'GRADE B'
+        ? 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN'
+        : 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK')
+
+    const actuatorText = decision.hardware_sorting_action || (
+      mappedGrade === 'GRADE A'
+        ? 'Gate 1 (Servo Jalur Mutu I)'
+        : (mappedGrade === 'GRADE B'
+          ? 'Gate 2 (Servo Jalur Industri Mutu II)'
+          : 'Reject Gate (Jalur Afkir)')
+    )
+
+    const sniActionText = mappedGrade === 'GRADE A'
+      ? 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan pada suhu ruang ≤ 30°C (Pasal 10).'
+      : (mappedGrade === 'GRADE B'
+        ? 'Lolos konsumsi reguler & bahan baku industri pangan (bakery/mie). Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan perputaran cepat.'
+        : 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang tidak utuh rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.')
+
+    const shellTitleText = dominantDefect === 'good'
+      ? 'Bersih & Utuh'
+      : (dominantDefect === 'dirt' ? 'Noda Cangkang' : 'Retak Cangkang')
+
+    const criteriaList = [
+      {
+        title: 'Keutuhan Cangkang (YOLOv8-seg)',
+        desc: summary.notes || `Deteksi: ${dominantDefect.toUpperCase()} (${confScore}%)`,
+        passed: dominantDefect === 'good'
+      },
+      {
+        title: 'Geometri Bentuk Eksternal (OpenCV)',
+        desc: `Dimensi ${lengthMm} × ${widthMm} mm (SI: ${esiPct}% - ${geo.shape_status || '-'})`,
+        passed: (esiPct >= 72 && esiPct <= 76)
+      },
+      {
+        title: 'Keputusan Mutu SNI 3926:2023',
+        desc: decision.reason || 'Evaluasi standar cangkang SNI terpenuhi.',
+        passed: (code !== 'MUTU_III')
+      }
+    ]
+
+    currentEgg.value = {
+      eggId: eggIdStr,
+      grade: mappedGrade,
+      gradeLabel: gradeLabelText,
+      confidence: confScore,
+      yoloProbability: rawConf,
+      actuator: actuatorText,
+      sniAction: sniActionText,
+      triggerTime: `${Math.round(elapsedMs)}ms`,
+      yoloDefectClass: dominantDefect,
+      yoloDefectScore: rawConf,
+      length: lengthMm,
+      lengthPx: lengthPx,
+      width: widthMm,
+      widthPx: widthPx,
+      shapeIndex: esiPct,
+      weightGram: weightG,
+      sizeCategory: geo.size_category || '-',
+      meanBrightness: meanBright,
+      shellIntegrity: shellTitleText,
+      shellIntegritySub: summary.notes || decision.reason || 'Kondisi kerabang normal',
+      imageUrl: resolvedImageUrl,
+      preprocessedImageUrl: res.preprocessed_image || preprocessedImageUrl.value || null,
+      detections: detections,
+      criteria: criteriaList
+    }
+
+    scanLogs.value.unshift({
+      time: timeStr,
+      date: dateStr,
+      day: now.getDate(),
+      month: now.getMonth(),
+      year: now.getFullYear(),
+      eggId: eggIdStr,
+      batch: source === 'firebase' ? 'Konveyor Otomatis' : 'Uji Manual',
+      dimensions: `${lengthMm} × ${widthMm} mm`,
+      length: lengthMm,
+      width: widthMm,
+      lengthMm: lengthMm,
+      widthMm: widthMm,
+      lengthPx: lengthPx,
+      widthPx: widthPx,
+      shapeIndex: `${esiPct}%`,
+      siNumeric: esiPct,
+      siStatus: geo.shape_status || '-',
+      meanBrightness: `${meanBright}`,
+      brightness: meanBright,
+      defectDetection: dominantDefect === 'good' ? `✔ Utuh (${confScore}%)` : (dominantDefect === 'dirt' ? `⊘ Kotor (${confScore}%)` : `⚠ Retak (${confScore}%)`),
+      defectType: dominantDefect,
+      yoloDefectClass: dominantDefect,
+      confidence: confScore,
+      yoloProbability: rawConf,
+      finalGrade: mappedGrade,
+      grade: mappedGrade,
+      gradeLabel: gradeLabelText,
+      shellTitle: shellTitleText,
+      shellIntegrity: shellTitleText,
+      shellIntegritySub: summary.notes || decision.reason || 'Kondisi kerabang normal',
+      shellSub: `Conf: ${confScore}%`,
+      actuator: actuatorText,
+      sniAction: sniActionText,
+      triggerTime: `${Math.round(elapsedMs)}ms`,
+      imageUrl: resolvedImageUrl,
+      preprocessedImageUrl: res.preprocessed_image || preprocessedImageUrl.value || null,
+      detections: detections,
+      criteria: criteriaList
+    })
+
+    if (scanLogs.value.length > 500) {
+      scanLogs.value.pop()
+    }
+    saveSessionToStorage()
+
+    const prefix = source === 'firebase' ? '[Konveyor IR]' : '[API AI]'
+    triggerToast(`${prefix} Hasil: ${mappedGrade} (${dominantDefect}) - ${actuatorText}`)
+    return res
+  }
+
+  // Fungsi utama untuk memproses citra telur dari tombol kamera / upload manual
   const scanRealEgg = async (files, previewUrl = null) => {
     apiLoading.value = true
-    pauseSimulation(30000) // Tahan simulasi agar hasil citra real tidak langsung tertimpa
 
     try {
       const res = await eggApiService.predictEgg(files)
-      const summary = res.summary_360 || {}
-      const geo = res.opencv_geometry_inspection || {}
-      const decision = res.final_grading_decision || {}
-      const angles = res.angles || []
-
-      // Mapping grade SNI ke label UI dashboard
-      const code = decision.grade_code || 'MUTU_I'
-
-      if (res.is_egg === false || code === 'NOT_EGG') {
-        currentEgg.value = {
-          eggId: 'BUKAN TELUR',
-          grade: 'BUKAN TELUR',
-          gradeLabel: 'OBJEK TIDAK VALID / BUKAN TELUR AYAM',
-          confidence: 0,
-          yoloProbability: 0,
-          actuator: 'Bypass (Aktuator Tidak Aktif / Diabaikan)',
-          sniAction: 'Objek di depan kamera tidak memenuhi parameter morfologi cangkang telur ayam konsumsi (SNI 3926:2023). Letakkan telur ayam di atas konveyor.',
-          triggerTime: `${res.clientLatencyMs || 15}ms`,
-          yoloDefectClass: 'unknown',
-          yoloDefectScore: 0,
-          length: 0,
-          lengthPx: 0,
-          width: 0,
-          widthPx: 0,
-          shapeIndex: 0,
-          meanBrightness: 0,
-          airDepthCm: 0,
-          shellIntegrity: 'Bukan Telur',
-          shellIntegritySub: 'Gagal validasi morfologi cangkang, rasio elipsoid, atau spektrum warna',
-          internalHaugh: '-',
-          internalHaughSub: 'Tidak Terdefinisi',
-          imageUrl: previewUrl || (files instanceof File ? URL.createObjectURL(files) : null),
-          detections: [],
-          criteria: [
-            {
-              title: 'Morfologi Kerabang',
-              desc: 'Objek bukan bentuk telur ayam konsumsi',
-              passed: false
-            },
-            {
-              title: 'Kromatis Cangkang',
-              desc: 'Karakteristik warna tidak sesuai cangkang telur',
-              passed: false
-            },
-            {
-              title: 'Standar SNI 3926:2023',
-              desc: 'Objek tidak terdaftar dalam mutu telur',
-              passed: false
-            }
-          ]
-        }
-        triggerToast('⚠️ Peringatan: Objek pada citra tidak terdeteksi sebagai telur ayam valid.')
-        return res
-      }
-
-      let mappedGrade = 'GRADE A'
-      let mappedLabel = 'LAYAK KONSUMSI / PRIMA'
-
-      if (code === 'MUTU_I') {
-        mappedGrade = 'GRADE A'
-        mappedLabel = 'MUTU I / PRIMA (SNI 3926:2023)'
-        gradeACount.value += 1
-      } else if (code === 'MUTU_II') {
-        mappedGrade = 'GRADE B'
-        mappedLabel = 'MUTU II / KOMERSIAL'
-        gradeBCount.value += 1
-      } else {
-        mappedGrade = 'REJECT'
-        mappedLabel = 'MUTU III / REJECT'
-        rejectCount.value += 1
-        rejectCapacity.value = Math.min(100, rejectCapacity.value + 1)
-      }
-
-      totalScanned.value += 1
-
-      const now = new Date()
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-      const eggIdStr = `#EGG-${totalScanned.value}`
-
-      const dominantDefect = summary.dominant_defect || 'good'
-      const confScore = +(summary.confidence ? summary.confidence * 100 : 98.0).toFixed(1)
-
-      // Ambil bounding boxes jika ada
-      const detections = angles.length > 0 ? (angles[0].detections || []) : []
-
-      // Update currentEgg state
-      currentEgg.value = {
-        eggId: eggIdStr,
-        grade: mappedGrade,
-        gradeLabel: mappedGrade === 'GRADE A'
-          ? 'MUTU I: KONSUMSI SEGAR / SUPER'
-          : (mappedGrade === 'GRADE B'
-            ? 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN'
-            : 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK'),
-        confidence: confScore,
-        yoloProbability: summary.confidence || 0.98,
-        actuator: decision.hardware_sorting_action || (
-          mappedGrade === 'GRADE A'
-            ? 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)'
-            : (mappedGrade === 'GRADE B'
-              ? 'Gate 2 (Solenoid Piston → Jalur Industri Pangan Mutu II)'
-              : 'Reject Ejector (Pneumatik → Penampung Karantina Afkir)')
-        ),
-        sniAction: mappedGrade === 'GRADE A'
-          ? 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan pada suhu ruang ≤ 30°C (Pasal 10).'
-          : (mappedGrade === 'GRADE B'
-            ? 'Lolos konsumsi reguler & bahan baku industri pangan (bakery/mie). Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan perputaran cepat.'
-            : 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang tidak utuh rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.'),
-        triggerTime: `${res.clientLatencyMs || 15}ms`,
-        yoloDefectClass: dominantDefect,
-        yoloDefectScore: summary.confidence || 0.01,
-        length: geo.length_mm || 56.5,
-        lengthPx: Math.round((geo.length_mm || 56.5) * 7.1),
-        width: geo.width_mm || 43.2,
-        widthPx: Math.round((geo.width_mm || 43.2) * 7.1),
-        shapeIndex: geo.esi_percentage || 76.5,
-        meanBrightness: 142.0,
-        airDepthCm: 0.35,
-        shellIntegrity: dominantDefect === 'good' ? 'Bersih & Utuh' : (dominantDefect === 'dirt' ? 'Noda Cangkang' : 'Retak Cangkang'),
-        shellIntegritySub: summary.notes || decision.reason || 'Kondisi kerabang normal',
-        internalHaugh: mappedGrade === 'GRADE A' ? 'HU - 84' : (mappedGrade === 'GRADE B' ? 'HU - 72' : 'HU - 52'),
-        internalHaughSub: mappedGrade === 'GRADE A' ? 'Kualitas Segar AA' : (mappedGrade === 'GRADE B' ? 'Kualitas Mutu II' : 'Tidak Layak Konsumsi'),
-        imageUrl: previewUrl || (files instanceof File ? URL.createObjectURL(files) : null),
-        detections: detections,
-        criteria: [
-          {
-            title: 'Keutuhan Cangkang (YOLOv8-seg)',
-            desc: summary.notes || `Deteksi: ${dominantDefect.toUpperCase()} (${confScore}%)`,
-            passed: dominantDefect === 'good'
-          },
-          {
-            title: 'Geometri Bentuk (OpenCV)',
-            desc: `Dimensi ${geo.length_mm} × ${geo.width_mm} mm (SI: ${geo.esi_percentage}% - ${geo.shape_status || 'Normal'})`,
-            passed: (geo.esi_percentage >= 72 && geo.esi_percentage <= 80)
-          },
-          {
-            title: 'Keputusan Mutu SNI 3926:2023',
-            desc: decision.reason || 'Evaluasi standar SNI terpenuhi.',
-            passed: (code !== 'MUTU_III')
-          }
-        ]
-      }
-
-      // Masukkan ke tabel scan log
-      scanLogs.value.unshift({
-        time: timeStr,
-        eggId: eggIdStr,
-        dimensions: `${geo.length_mm || 56.5} × ${geo.width_mm || 43.2} mm`,
-        shapeIndex: `${geo.esi_percentage || 76.5}%`,
-        meanBrightness: '142.0',
-        defectDetection: dominantDefect === 'good' ? '✔ Utuh (0.01)' : (dominantDefect === 'dirt' ? `⊘ Kotor (${confScore}%)` : `⚠ Retak (${confScore}%)`),
-        defectType: dominantDefect,
-        finalGrade: mappedGrade,
-        actuator: decision.hardware_sorting_action || mappedGrade
-      })
-
-      if (scanLogs.value.length > 25) {
-        scanLogs.value.pop()
-      }
-
-      // Update telemetry
-      latency.value = res.clientLatencyMs || 14
-      inferenceTime.value = +(res.clientLatencyMs * 0.75).toFixed(1) || 12.0
-
-      triggerToast(`[API AI] Hasil: ${mappedGrade} (${dominantDefect}) - ${decision.hardware_sorting_action || 'Sortir Selesai'}`)
-      return res
+      const resolvedImageUrl = previewUrl || (files instanceof File ? URL.createObjectURL(files) : null)
+      return applyInspectionResult(res, resolvedImageUrl, 'api', null)
     } catch (err) {
       console.error('[EggApi Error]:', err)
-      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_api.py'}`)
+      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_flask.py'}`)
+      triggerToast(`Gagal menghubungi API: ${err.message || 'Cek terminal app_flask.py'}`)
       throw err
     } finally {
       apiLoading.value = false
     }
   }
 
-  // Simulation Engine (Berjalan saat tidak ada interaksi foto real)
-  let simInterval = null
-  let fpsInterval = null
   let healthInterval = null
-
-  const sampleVariations = [
-    {
-      grade: 'GRADE A',
-      gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
-      conf: 98.7,
-      yolo: 0.987,
-      actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-      actuatorTable: 'Gate 1 → Ritel Mutu I',
-      sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan suhu ruang ≤ 30°C / kelembaban ≤ 90% (Pasal 10).',
-      defectDetection: '✔ Nihil (0.01)',
-      defectType: 'good',
-      lengthRange: [57.0, 59.5],
-      widthRange: [42.5, 44.0],
-      brightnessRange: [138, 146],
-      airDepth: 0.3,
-      haugh: 'HU - 84',
-      passed: [true, true, true],
-      c1: 'Cangkang utuh, bersih, bebas noda & retakan (SNI 3926:2023 Tabel 1)',
-      c2: 'Nilai Shape Index normal dalam rentang SNI (72% - 76%)',
-      c3: 'Kantung udara < 0.5 cm (sangat segar), kuning telur bulat di tengah'
-    },
-    {
-      grade: 'GRADE A',
-      gradeLabel: 'MUTU I: KONSUMSI SEGAR / SUPER',
-      conf: 97.9,
-      yolo: 0.979,
-      actuator: 'Gate 1 (Solenoid Piston → Jalur Kemasan Ritel Mutu I)',
-      actuatorTable: 'Gate 1 → Ritel Mutu I',
-      sniAction: 'Layak konsumsi langsung segar (Pasal 8 & 9 SNI). Kemas ke wadah ritel resmi berlabel, simpan suhu ruang ≤ 30°C / kelembaban ≤ 90% (Pasal 10).',
-      defectDetection: '✔ Nihil (0.02)',
-      defectType: 'good',
-      lengthRange: [56.8, 58.8],
-      widthRange: [42.8, 43.8],
-      brightnessRange: [140, 148],
-      airDepth: 0.35,
-      haugh: 'HU - 81',
-      passed: [true, true, true],
-      c1: 'Cangkang utuh, halus, tebal, bebas noda asing (SNI 3926:2023 Tabel 1)',
-      c2: 'Proporsi lebar terhadap panjang elips ideal sesuai SNI (72% - 76%)',
-      c3: 'Kantung udara 0.35 cm tetap di tempat, bebas bercak darah'
-    },
-    {
-      grade: 'GRADE B',
-      gradeLabel: 'MUTU II: KONSUMSI REGULER / INDUSTRI OLAHAN',
-      conf: 94.2,
-      yolo: 0.942,
-      actuator: 'Gate 2 (Solenoid Piston → Jalur Industri Pangan Mutu II)',
-      actuatorTable: 'Gate 2 → Industri Mutu II',
-      sniAction: 'Lolos konsumsi reguler & bahan baku industri pangan/bakery. Sanitasi kering noda kerabang ≤ 1/32 (Tabel 1 SNI). Prioritaskan distribusi cepat.',
-      defectDetection: '⊘ Noda Cangkang Ringan (0.28)',
-      defectType: 'dirt',
-      lengthRange: [59.0, 62.5],
-      widthRange: [41.0, 42.5],
-      brightnessRange: [130, 137],
-      airDepth: 0.65,
-      haugh: 'HU - 71',
-      passed: [false, true, true],
-      c1: 'Terdapat noda ringan cangkang (toleransi ≤ 1/32 permukaan kerabang SNI Tabel 1)',
-      c2: 'Bentuk cangkang normal / toleransi komersial',
-      c3: 'Kantung udara 0.5 - 0.9 cm (memenuhi syarat Mutu II SNI 3926:2023)'
-    },
-    {
-      grade: 'REJECT',
-      gradeLabel: 'TIDAK MEMENUHI SYARAT: CACAT KERABANG / RETAK',
-      conf: 99.1,
-      yolo: 0.991,
-      actuator: 'Reject Ejector (Pneumatik → Penampung Karantina Afkir)',
-      actuatorTable: 'Reject Ejector → Karantina',
-      sniAction: 'Dilarang diedarkan sebagai telur segar utuh (Tabel 1 & 2 SNI). Cacat kerabang retak rawan cemaran patogen Salmonella spp. Alihkan ke karantina afkir.',
-      defectDetection: '⚠ Retakan Rambut (0.91)',
-      defectType: 'cracked',
-      lengthRange: [53.5, 56.0],
-      widthRange: [43.0, 45.5],
-      brightnessRange: [105, 120],
-      airDepth: 1.05,
-      haugh: 'HU - 54',
-      passed: [false, false, false],
-      c1: 'Cangkang retak / tidak utuh (melanggar syarat keutuhan seluruh mutu SNI Tabel 1)',
-      c2: 'Kantung udara > 0.9 cm / melebihi batas kesegaran konsumsi',
-      c3: 'Kekeruhan candling tinggi / risiko kontaminasi mikroba patogen'
-    }
-  ]
-
-  const spawnEgg = () => {
-    if (!isAutoMode.value || isEmergencyStop.value || pauseSimulationTimer) return
-
-    totalScanned.value += 1
-    const rand = Math.random()
-    let chosen
-    if (rand < 0.75) {
-      chosen = sampleVariations[Math.random() < 0.5 ? 0 : 1]
-      gradeACount.value += 1
-    } else if (rand < 0.90) {
-      chosen = sampleVariations[2]
-      gradeBCount.value += 1
-    } else {
-      chosen = sampleVariations[3]
-      rejectCount.value += 1
-      rejectCapacity.value = Math.min(100, rejectCapacity.value + 1)
-    }
-
-    const randLen = +(chosen.lengthRange[0] + Math.random() * (chosen.lengthRange[1] - chosen.lengthRange[0])).toFixed(1)
-    const randWid = +(chosen.widthRange[0] + Math.random() * (chosen.widthRange[1] - chosen.widthRange[0])).toFixed(1)
-    const si = +((randWid / randLen) * 100).toFixed(2)
-    const bright = +(chosen.brightnessRange[0] + Math.random() * (chosen.brightnessRange[1] - chosen.brightnessRange[0])).toFixed(1)
-    const now = new Date()
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-    const eggIdStr = `#EGG-${totalScanned.value}`
-
-    currentEgg.value = {
-      eggId: eggIdStr,
-      grade: chosen.grade,
-      gradeLabel: chosen.gradeLabel,
-      confidence: chosen.conf,
-      yoloProbability: chosen.yolo,
-      actuator: chosen.actuator,
-      sniAction: chosen.sniAction,
-      triggerTime: `${Math.floor(125 + Math.random() * 25)}ms`,
-      yoloDefectClass: chosen.defectType,
-      yoloDefectScore: chosen.defectType === 'good' ? 0.01 : (chosen.defectType === 'dirt' ? 0.28 : 0.91),
-      length: randLen,
-      lengthPx: Math.round(randLen * 7.1),
-      width: randWid,
-      widthPx: Math.round(randWid * 7.1),
-      shapeIndex: si,
-      meanBrightness: bright,
-      airDepthCm: chosen.airDepth,
-      shellIntegrity: chosen.grade === 'GRADE A' ? 'Bersih' : (chosen.grade === 'GRADE B' ? 'Sedikit Noda' : 'Retak'),
-      shellIntegritySub: chosen.grade === 'GRADE A' ? 'Tanpa Kerusakan / Normal' : (chosen.grade === 'GRADE B' ? 'Noda Ringan Cangkang' : 'Cacat Retak Kerabang'),
-      internalHaugh: chosen.haugh,
-      internalHaughSub: chosen.grade === 'GRADE A' ? 'Kualitas Segar AA / Transparan' : (chosen.grade === 'GRADE B' ? 'Kualitas Mutu II / Konsumsi' : 'Tidak Layak Konsumsi'),
-      imageUrl: null,
-      detections: [],
-      criteria: [
-        { title: 'Cangkang Utuh', desc: chosen.c1, passed: chosen.passed[0] },
-        { title: 'Bentuk Proporsional', desc: `Shape Index ${si}% - ${chosen.c2}`, passed: chosen.passed[1] },
-        { title: 'Kantung Udara & Kuning Telur', desc: chosen.c3, passed: chosen.passed[2] }
-      ]
-    }
-
-    scanLogs.value.unshift({
-      time: timeStr,
-      eggId: eggIdStr,
-      dimensions: `${randLen} × ${randWid} mm`,
-      shapeIndex: `${si}%`,
-      meanBrightness: `${bright}`,
-      defectDetection: chosen.defectDetection,
-      defectType: chosen.defectType,
-      finalGrade: chosen.grade,
-      actuator: chosen.actuatorTable
-    })
-
-    if (scanLogs.value.length > 25) {
-      scanLogs.value.pop()
-    }
-  }
 
   onMounted(() => {
     applyTheme(theme.value)
 
-    // Polling status API backend (FastAPI / Flask D:\Egg Sorting System)
+    // Polling status API backend Flask
     checkApiHealth()
     healthInterval = setInterval(checkApiHealth, 4000)
 
-    fpsInterval = setInterval(() => {
-      fps.value = +(29.5 + Math.random() * 0.8).toFixed(1)
-      if (!apiOnline.value) {
-        latency.value = Math.floor(13 + Math.random() * 3)
-        inferenceTime.value = +(13.8 + Math.random() * 1.4).toFixed(1)
-      }
-    }, 2000)
+    // Subscribe real-time ke Firebase /sorter untuk alur End-to-End (IR -> ESP32-CAM -> Python -> Servo)
+    unsubscribeSorter = subscribeToPath('sorter', (sorterVal) => {
+      firebaseConnected.value = true
+      if (!sorterVal || typeof sorterVal !== 'object') return
 
-    simInterval = setInterval(spawnEgg, 4200)
+      sorterCycleStatus.value = sorterVal.status || 'IDLE'
+      sorterGrade.value = sorterVal.grade || 'NONE'
+
+      if (typeof sorterVal.system_active === 'boolean') {
+        isAutoMode.value = sorterVal.system_active
+      }
+
+      if (sorterVal.config?.esp32_cam_ip) {
+        localStorage.setItem('eggsort_esp32_url', sorterVal.config.esp32_cam_ip)
+        esp32Url.value = sorterVal.config.esp32_cam_ip
+      }
+
+      const latest = sorterVal.latest_result
+      const captureId = latest?.capture_id || null
+
+      if (!initializedFromFirebase) {
+        // Pada muatan halaman awal, tandai capture_id lama agar UI tetap mulai dari nol/kosong
+        initializedFromFirebase = true
+        lastProcessedCaptureId = captureId
+        return
+      }
+
+      if (latest && captureId && captureId !== lastProcessedCaptureId) {
+        lastProcessedCaptureId = captureId
+        applyInspectionResult(latest, latest.captured_image || sorterVal.last_image || null, 'firebase', sorterVal.stats || null)
+      }
+    })
   })
 
   onUnmounted(() => {
-    if (simInterval) clearInterval(simInterval)
-    if (fpsInterval) clearInterval(fpsInterval)
     if (healthInterval) clearInterval(healthInterval)
-    if (pauseSimulationTimer) clearTimeout(pauseSimulationTimer)
+    if (typeof unsubscribeSorter === 'function') unsubscribeSorter()
   })
 
   return {
@@ -666,7 +520,6 @@ export function useEggSort() {
     isEmergencyStop,
     triggerEmergencyStop,
     streamMode,
-    toggleStreamMode,
     isLedOn,
     fps,
     latency,
@@ -674,7 +527,6 @@ export function useEggSort() {
     mqttFreq,
     activeTab,
     filterGrade,
-    isSnapshotting,
     toastMessage,
     showToast,
     triggerToast,
@@ -690,10 +542,14 @@ export function useEggSort() {
     rejectPercent,
     rejectCapacity,
     currentEgg,
+    scanStatus,
+    sorterCycleStatus,
+    sorterGrade,
+    firebaseConnected,
     scanLogs,
     filteredLogs,
     resetSession,
-    takeSnapshot,
+    clearCurrentScan,
     exportCSV,
     // API State & Handlers
     apiOnline,
@@ -703,6 +559,9 @@ export function useEggSort() {
     scanRealEgg,
     checkApiHealth,
     // ESP32-CAM
-    esp32Url
+    esp32Url,
+    // Diagnostik Preprocessing
+    preprocessedImageUrl,
+    lightingAnalysis
   }
 }

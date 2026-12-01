@@ -4,7 +4,7 @@
     <div class="sim-header">
       <div class="sim-header-info">
         <div class="sim-title-row">
-          <span class="sim-badge">VISION SIMULATOR</span>
+          <span class="sim-badge">EGG VISION SIMULATOR</span>
           <h2 class="sim-title">Kontrol Simulator Inspeksi Cangkang & Grading Telur</h2>
         </div>
         <p class="sim-sub">
@@ -31,7 +31,7 @@
 
     <!-- Main Grid Layout -->
     <div class="sim-grid">
-      <!-- Kolom Kiri: Unggah Multi-Sudut & Galeri Sudut 360° -->
+      <!-- Kolom Kiri: Unggah Citra & Pratinjau Telur -->
       <div class="sim-card upload-section">
         <div class="card-head">
           <div class="head-left">
@@ -41,7 +41,7 @@
             </svg>
             <span class="head-title">Unggah Citra Cangkang Telur</span>
           </div>
-          <span class="file-count-badge">{{ selectedFiles.length }} Sudut Dipilih</span>
+          <span class="file-count-badge">{{ selectedFiles.length }} Citra Dipilih</span>
         </div>
 
         <!-- Drop Zone -->
@@ -70,14 +70,14 @@
           </div>
           <div class="drop-prompt">Klik atau Tarik Foto Telur ke Sini</div>
           <div class="drop-hint">
-            <strong>Mendukung Multi-Foto untuk 1 Butir Telur:</strong><br />
-            Pilih 1 foto atau beberapa sudut (depan, samping, belakang) agar cangkang terinspeksi 360° tanpa blind-spot.
+            <strong>Unggah Citra Telur untuk Inspeksi:</strong><br />
+            Pilih 1 foto atau beberapa citra telur untuk diinspeksi kondisi cangkang dan geometrinya.
           </div>
         </div>
 
-        <!-- Pratinjau Sudut-Sudut Telur -->
+        <!-- Pratinjau Citra Telur -->
         <div class="angles-preview-header">
-          <span class="angles-label">Pratinjau Sudut Cangkang Telur:</span>
+          <span class="angles-label">Pratinjau Citra Cangkang Telur:</span>
           <button v-if="selectedFiles.length > 0" class="clear-btn" @click="resetAll">
             Hapus Semua
           </button>
@@ -95,7 +95,7 @@
             :class="getBorderClass(item.detectedClass)"
           >
             <div class="angle-card-head">
-              <span class="angle-idx">Sudut {{ idx + 1 }}</span>
+              <span class="angle-idx">Citra {{ idx + 1 }}</span>
               <span
                 class="angle-tag"
                 :class="getTagClass(item.detectedClass)"
@@ -117,7 +117,7 @@
             @click="runPrediction"
           >
             <span v-if="isAnalyzing" class="btn-spinner"></span>
-            <span>{{ isAnalyzing ? 'Menganalisis 360° via Flask...' : '⚡ Analisis 360° & Tentukan Grade' }}</span>
+            <span>{{ isAnalyzing ? 'Menganalisis via Flask...' : '⚡ Analisis & Tentukan Grade' }}</span>
           </button>
           <button class="action-btn btn-reset" @click="resetAll">
             Reset
@@ -134,7 +134,7 @@
               {{ finalDecision.hardware_sorting_action ? `🎯 ${finalDecision.hardware_sorting_action}` : '🎯 Menunggu Analisis Telur' }}
             </div>
             <div class="hero-reason">
-              {{ finalDecision.reason || 'Silakan masukkan foto sudut cangkang telur pada panel di samping lalu tekan tombol analisis.' }}
+              {{ finalDecision.reason || 'Silakan masukkan foto cangkang telur pada panel di samping lalu tekan tombol analisis.' }}
             </div>
             <div class="hero-subtext">
               {{ finalDecision.standard_reference || 'Acuan: SNI 3926:2023 (Tabel 1: Kerabang & Bentuk)' }}
@@ -145,35 +145,35 @@
           </div>
         </div>
 
-        <!-- Dual Inspection Grid (YOLO 360 + OpenCV Geometry) -->
+        <!-- Dual Inspection Grid (YOLOv8-seg + OpenCV Geometry) -->
         <div class="inspection-cards-grid">
-          <!-- Modul 1: YOLOv8-seg 360 Evaluasi Cangkang -->
+          <!-- Modul 1: YOLOv8-seg Evaluasi Cangkang -->
           <div class="sub-card">
             <div class="sub-card-header">
               <span class="mod-icon">🔍</span>
-              <span class="mod-title">YOLOv8-seg Evaluasi Cangkang 360°</span>
+              <span class="mod-title">YOLOv8-seg Evaluasi Cangkang</span>
             </div>
             <div class="stat-list">
               <div class="stat-row">
-                <span class="s-label">Total Sudut Diperiksa</span>
-                <span class="s-val">{{ summary360.totalAngles || selectedFiles.length || '-' }}</span>
+                <span class="s-label">Total Citra Diperiksa</span>
+                <span class="s-val">{{ inspectionSummary.totalAngles || selectedFiles.length || '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Kesimpulan 360°</span>
+                <span class="s-label">Kesimpulan Inspeksi</span>
                 <span class="s-val">
-                  <span v-if="summary360.dominantDefect" class="defect-pill" :class="summary360.dominantDefect">
-                    {{ summary360.dominantDefect.toUpperCase() }}
+                  <span v-if="inspectionSummary.dominantDefect" class="defect-pill" :class="inspectionSummary.dominantDefect">
+                    {{ inspectionSummary.dominantDefect.toUpperCase() }}
                   </span>
                   <span v-else>-</span>
                 </span>
               </div>
               <div class="stat-row">
                 <span class="s-label">Keyakinan (Confidence)</span>
-                <span class="s-val">{{ summary360.confidence ? `${(summary360.confidence * 100).toFixed(1)}%` : '-' }}</span>
+                <span class="s-val">{{ inspectionSummary.confidence ? `${(inspectionSummary.confidence * 100).toFixed(1)}%` : '-' }}</span>
               </div>
               <div class="stat-row">
                 <span class="s-label">Catatan Cacat</span>
-                <span class="s-val s-notes">{{ summary360.notes || '-' }}</span>
+                <span class="s-val s-notes">{{ inspectionSummary.notes || '-' }}</span>
               </div>
             </div>
           </div>
@@ -327,7 +327,7 @@ const canvasRefs = ref({})
 const isAnalyzing = ref(false)
 const rawJson = ref(null)
 const finalDecision = ref({})
-const summary360 = ref({})
+const inspectionSummary = ref({})
 const geometry = ref({})
 
 // LLM
@@ -419,7 +419,7 @@ const processFiles = (files) => {
     })
   })
 
-  props.triggerToast(`Berhasil memilih ${images.length} sudut citra telur.`)
+  props.triggerToast(`Berhasil memilih ${images.length} citra telur.`)
 }
 
 // Draw Bounding Boxes on Canvas
@@ -480,16 +480,29 @@ const runPrediction = async () => {
     const data = await eggApiService.predictEgg(selectedFiles.value)
     rawJson.value = data
 
-    // Summary & Decisions
-    finalDecision.value = data.final_grading_decision || {}
-    summary360.value = {
-      totalAngles: data.total_angles,
-      dominantDefect: data.summary_360?.dominant_defect,
-      confidence: data.summary_360?.confidence,
-      notes: data.summary_360?.notes
+    if (data.is_egg === false || data.status === 'not_egg') {
+      finalDecision.value = {
+        grade: '',
+        grade_code: 'NOT_EGG',
+        reason: data.final_grading_decision?.reason || 'Objek pada citra bukan telur ayam valid.',
+        hardware_sorting_action: 'Bukan Objek Telur — Keputusan Mutu Dikosongkan',
+        standard_reference: 'SNI 3926:2023 (Tabel 1: Kerabang & Bentuk)'
+      }
+      summary360.value = {}
+      geometry.value = {}
+      llmInterpretation.value = ''
+    } else {
+      // Summary & Decisions
+      finalDecision.value = data.final_grading_decision || {}
+      summary360.value = {
+        totalAngles: data.total_angles,
+        dominantDefect: data.summary_360?.dominant_defect,
+        confidence: data.summary_360?.confidence,
+        notes: data.summary_360?.notes
+      }
+      geometry.value = data.opencv_geometry_inspection || {}
+      llmInterpretation.value = data.llm_interpretation || ''
     }
-    geometry.value = data.opencv_geometry_inspection || {}
-    llmInterpretation.value = data.llm_interpretation || ''
 
     // Update angle items
     const angles = data.angles || []
@@ -508,9 +521,9 @@ const runPrediction = async () => {
     })
 
     if (data.is_egg === false || data.status === 'not_egg') {
-      props.triggerToast('⚠️ Peringatan: Objek pada citra bukan telur ayam valid.')
+      props.triggerToast('⚠️ Objek bukan telur ayam valid. Semua metrik dikosongkan.')
     } else {
-      props.triggerToast('Analisis 360° & Audit SNI berhasil diselesaikan!')
+      props.triggerToast('Analisis & Audit SNI berhasil diselesaikan!')
     }
   } catch (err) {
     console.error(err)
@@ -570,7 +583,7 @@ const resetAll = () => {
   canvasRefs.value = {}
   rawJson.value = null
   finalDecision.value = {}
-  summary360.value = {}
+  inspectionSummary.value = {}
   geometry.value = {}
   llmInterpretation.value = ''
   if (fileInputRef.value) fileInputRef.value.value = ''

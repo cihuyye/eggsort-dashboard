@@ -10,7 +10,7 @@
         </svg>
         <span class="card-title">Parameter Citra & Metrik Geometri</span>
       </div>
-      <span class="badge-subtle">FOV + Candling</span>
+      <span class="badge-subtle">FOV Kamera Eksternal</span>
     </div>
 
     <!-- 3x2 Parameter Grid -->
@@ -19,10 +19,10 @@
       <div class="param-tile">
         <div class="param-meta">Panjang (L)</div>
         <div class="param-val-row">
-          <span class="param-val">{{ currentEgg.length }}</span>
-          <span class="param-unit">mm</span>
+          <span class="param-val">{{ currentEgg ? currentEgg.length : '-' }}</span>
+          <span v-if="currentEgg" class="param-unit">mm</span>
         </div>
-        <div class="param-sub">{{ currentEgg.lengthPx }} piksel</div>
+        <div class="param-sub">{{ currentEgg ? `${currentEgg.lengthPx} piksel` : 'Belum ada data' }}</div>
         <div class="param-standard">Normal (55-62mm)</div>
       </div>
 
@@ -30,10 +30,10 @@
       <div class="param-tile">
         <div class="param-meta">Lebar (W)</div>
         <div class="param-val-row">
-          <span class="param-val">{{ currentEgg.width }}</span>
-          <span class="param-unit">mm</span>
+          <span class="param-val">{{ currentEgg ? currentEgg.width : '-' }}</span>
+          <span v-if="currentEgg" class="param-unit">mm</span>
         </div>
-        <div class="param-sub">{{ currentEgg.widthPx }} piksel</div>
+        <div class="param-sub">{{ currentEgg ? `${currentEgg.widthPx} piksel` : 'Belum ada data' }}</div>
         <div class="param-standard">Normal (40-46mm)</div>
       </div>
 
@@ -41,7 +41,7 @@
       <div class="param-tile highlight-tile">
         <div class="param-meta">Shape Index</div>
         <div class="param-val-row">
-          <span class="param-val highlight-val">{{ currentEgg.shapeIndex }}%</span>
+          <span class="param-val highlight-val">{{ currentEgg ? `${currentEgg.shapeIndex}%` : '-' }}</span>
         </div>
         <div class="param-sub">(SI = W/L × 100)</div>
         <div class="param-standard status-good">Ideal (72-76%)</div>
@@ -51,9 +51,9 @@
       <div class="param-tile">
         <div class="param-meta">Mean Brightness</div>
         <div class="param-val-row">
-          <span class="param-val">{{ currentEgg.meanBrightness }}</span>
+          <span class="param-val">{{ currentEgg ? currentEgg.meanBrightness : '-' }}</span>
         </div>
-        <div class="param-sub">Grayscale Candling</div>
+        <div class="param-sub">Kecerahan Rata-rata Citra</div>
         <div class="param-standard">Standar 110-185</div>
       </div>
 
@@ -61,22 +61,18 @@
       <div class="param-tile">
         <div class="param-meta">Integritas Cangkang</div>
         <div class="param-val-row">
-          <span class="param-val" :class="{ 'status-danger': currentEgg.shellIntegrity === 'Retak', 'status-good': currentEgg.shellIntegrity === 'Bersih' }">
-            {{ currentEgg.shellIntegrity }}
+          <span
+            class="param-val"
+            :class="{
+              'status-danger': currentEgg && currentEgg.shellIntegrity?.includes('Retak'),
+              'status-good': currentEgg && currentEgg.shellIntegrity?.includes('Bersih')
+            }"
+          >
+            {{ currentEgg ? currentEgg.shellIntegrity : '-' }}
           </span>
         </div>
-        <div class="param-sub">{{ currentEgg.shellIntegritySub }}</div>
+        <div class="param-sub">{{ currentEgg ? currentEgg.shellIntegritySub : (scanStatus === 'not_egg' ? 'Objek bukan telur' : 'Menunggu pemindaian') }}</div>
         <div class="param-standard">Normal Kerabang</div>
-      </div>
-
-      <!-- Tile 6: Kondisi Internal (Haugh Unit) -->
-      <div class="param-tile">
-        <div class="param-meta">Kondisi Internal</div>
-        <div class="param-val-row">
-          <span class="param-val">{{ currentEgg.internalHaugh }}</span>
-        </div>
-        <div class="param-sub">{{ currentEgg.internalHaughSub }}</div>
-        <div class="param-standard status-good">Transparansi Utuh</div>
       </div>
     </div>
   </div>
@@ -86,7 +82,11 @@
 defineProps({
   currentEgg: {
     type: Object,
-    required: true
+    default: null
+  },
+  scanStatus: {
+    type: String,
+    default: 'idle'
   }
 })
 </script>

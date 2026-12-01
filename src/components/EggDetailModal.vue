@@ -1,14 +1,14 @@
 <template>
   <Transition name="modal-fade">
-    <div v-if="show" class="modal-backdrop" @click.self="$emit('close')">
+    <div v-if="show && eggData && eggData.eggId" class="modal-backdrop" @click.self="$emit('close')">
       <div class="modal-container">
         <!-- Header -->
         <div class="modal-header">
           <div class="header-left">
             <span class="pulse-dot"></span>
-            <span class="egg-id">{{ eggData.eggId || '#EGG-1428' }}</span>
+            <span class="egg-id">{{ eggData.eggId }}</span>
             <span class="grade-badge" :class="gradeClass">
-              {{ eggData.grade || 'GRADE A' }}
+              {{ eggData.grade || '-' }}
             </span>
           </div>
           <button class="close-btn" @click="$emit('close')">
@@ -24,18 +24,32 @@
           <!-- Left: Visual -->
           <div class="visual-section">
             <div class="viewport" :class="inspectMode">
-              <!-- Real Photo -->
-              <div v-if="eggData.imageUrl" class="photo-wrapper">
-                <img :src="eggData.imageUrl" alt="Egg" />
+              <!-- Real Preprocessed Photo + Bounding Box Overlay -->
+              <div v-if="eggData.preprocessedImageUrl || eggData.imageUrl" class="photo-wrapper">
+                <div class="prep-canvas-wrap">
+                  <img :src="eggData.preprocessedImageUrl || eggData.imageUrl" alt="Egg Preprocessed" />
+                  <template v-if="eggData.preprocessedImageUrl && eggData.detections && eggData.detections.length">
+                    <div
+                      v-for="(det, dIdx) in eggData.detections"
+                      :key="dIdx"
+                      v-show="det.bbox_prep_xyxy"
+                      class="det-bbox"
+                      :class="`det-${det.class_name || 'good'}`"
+                      :style="getBboxStyle(det.bbox_prep_xyxy)"
+                    >
+                      <span class="det-label">
+                        {{ (det.class_name || 'good').toUpperCase() }}
+                        {{ det.confidence ? `${Math.round(det.confidence * 100)}%` : '' }}
+                      </span>
+                    </div>
+                  </template>
+                </div>
               </div>
 
               <!-- Simulated Egg -->
               <div v-else class="egg-sim" :class="[inspectMode, gradeClass]">
-                <div v-if="inspectMode === 'candling'" class="candling-glow"></div>
-                <div v-if="inspectMode === 'candling'" class="air-chamber">
-                  <span>{{ eggData.airDepthCm || 0.32 }}cm</span>
-                </div>
-                <div v-if="inspectMode === 'candling'" class="yolk"></div>
+
+
                 <div v-if="eggData.yoloDefectClass === 'cracked'" class="crack"></div>
                 <div v-if="eggData.yoloDefectClass === 'dirt'" class="dirt"></div>
               </div>
@@ -48,24 +62,17 @@
                 <span class="corner br"></span>
                 <div class="crosshair"></div>
                 <div class="dimension">
-                  {{ eggData.length || 58.2 }}mm × {{ eggData.width || 43.1 }}mm
+                  {{ eggData.length ?? '-' }}mm × {{ eggData.width ?? '-' }}mm
                 </div>
               </div>
 
-              <!-- Mode Toggle -->
+              <!-- Mode Label -->
               <div class="mode-toggle">
-                <button :class="{ active: inspectMode === 'top' }" @click="inspectMode = 'top'">
+                <button class="active">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10" />
                   </svg>
-                  Cangkang
-                </button>
-                <button :class="{ active: inspectMode === 'candling' }" @click="inspectMode = 'candling'">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  Candling
+                  {{ eggData.preprocessedImageUrl ? 'Hasil Preprocessing (640×640)' : 'Cangkang Eksternal' }}
                 </button>
               </div>
             </div>
@@ -75,8 +82,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
               </svg>
-              <span>{{ eggData.actuator || 'Gate 1 → Ritel Mutu I' }}</span>
-              <span class="time">{{ eggData.triggerTime || '135ms' }}</span>
+              <span>{{ eggData.actuator || '-' }}</span>
+              <span class="time">{{ eggData.triggerTime || '-' }}</span>
             </div>
           </div>
 
@@ -87,17 +94,17 @@
               <div class="ring">
                 <svg viewBox="0 0 36 36">
                   <path class="ring-bg" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" />
-                  <path class="ring-fill" :class="gradeClass" :stroke-dasharray="`${eggData.confidence || 98.4}, 100`" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" />
+                  <path class="ring-fill" :class="gradeClass" :stroke-dasharray="`${eggData.confidence ?? 0}, 100`" d="M18 2.0845a15.9155 15.9155 0 010 31.831 15.9155 15.9155 0 010-31.831" />
                 </svg>
                 <div class="value">
-                  <span class="num">{{ eggData.confidence || 98.4 }}</span>
+                  <span class="num">{{ eggData.confidence ?? 0 }}</span>
                   <span class="pct">%</span>
                 </div>
               </div>
               <div class="info">
                 <div class="label">AI Confidence</div>
-                <div class="grade" :class="gradeClass">{{ eggData.gradeLabel || 'Mutu Prima' }}</div>
-                <div class="yolo">YOLOv8-seg: {{ eggData.yoloProbability || 0.984 }}</div>
+                <div class="grade" :class="gradeClass">{{ eggData.gradeLabel || '-' }}</div>
+                <div class="yolo">YOLOv8-seg: {{ eggData.yoloProbability ?? 0 }}</div>
               </div>
             </div>
 
@@ -113,33 +120,14 @@
                   </svg>
                   <span>Shape Index</span>
                 </div>
-                <div class="metric-val">{{ eggData.shapeIndex || 74.05 }}<span>%</span></div>
+                <div class="metric-val">{{ eggData.shapeIndex ?? '-' }}<span>%</span></div>
                 <div class="bar">
-                  <div class="fill" :class="gradeClass" :style="{ width: `${Math.min(100, (eggData.shapeIndex || 74) / 85 * 100)}%` }"></div>
+                  <div class="fill" :class="gradeClass" :style="{ width: `${Math.min(100, (eggData.shapeIndex || 0) / 85 * 100)}%` }"></div>
                   <div class="zone" style="left: 72%; width: 5%"></div>
                 </div>
                 <div class="metric-foot">
                   <span>Ideal SNI</span>
                   <span>72-76%</span>
-                </div>
-              </div>
-
-              <!-- Air Chamber -->
-              <div class="metric">
-                <div class="metric-head">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
-                  </svg>
-                  <span>Kantung Udara</span>
-                </div>
-                <div class="metric-val">{{ eggData.airDepthCm || 0.32 }}<span>cm</span></div>
-                <div class="bar">
-                  <div class="fill" :class="airClass" :style="{ width: `${Math.min(100, (eggData.airDepthCm || 0.32) / 1.0 * 100)}%` }"></div>
-                  <div class="zone" style="left: 0%; width: 50%"></div>
-                </div>
-                <div class="metric-foot">
-                  <span>Kesegaran</span>
-                  <span :class="airClass">{{ airStatus }}</span>
                 </div>
               </div>
 
@@ -151,10 +139,9 @@
                   </svg>
                   <span>Integritas Cangkang</span>
                 </div>
-                <div class="metric-txt" :class="gradeClass">{{ eggData.shellIntegrity || 'Bersih' }}</div>
+                <div class="metric-txt" :class="gradeClass">{{ eggData.shellIntegrity || '-' }}</div>
                 <div class="badges">
                   <span :class="shellClass">{{ shellText }}</span>
-                  <span class="haugh">{{ formattedHaugh }}</span>
                 </div>
               </div>
 
@@ -168,13 +155,13 @@
                   </svg>
                   <span>Brightness</span>
                 </div>
-                <div class="metric-val">{{ eggData.meanBrightness || 142.6 }}</div>
+                <div class="metric-val">{{ eggData.meanBrightness ?? '-' }}</div>
                 <div class="bar">
-                  <div class="fill bright" :style="{ width: `${Math.min(100, (eggData.meanBrightness || 142) / 255 * 100)}%` }"></div>
+                  <div class="fill bright" :style="{ width: `${Math.min(100, (eggData.meanBrightness || 0) / 255 * 100)}%` }"></div>
                 </div>
                 <div class="metric-foot">
                   <span>Pencahayaan</span>
-                  <span>Normal</span>
+                  <span>{{ (eggData.meanBrightness || 0) < 85 ? 'Gelap' : ((eggData.meanBrightness || 0) > 215 ? 'Terang' : 'Normal') }}</span>
                 </div>
               </div>
             </div>
@@ -244,34 +231,14 @@ const gradeClass = computed(() => {
   return 'a'
 })
 
-const airClass = computed(() => {
-  const d = props.eggData?.airDepthCm || 0.32
-  if (d > 0.9) return 'reject'
-  if (d > 0.5) return 'b'
-  return 'a'
-})
-
-const airStatus = computed(() => {
-  const d = props.eggData?.airDepthCm || 0.32
-  if (d > 0.9) return 'Tidak Segar'
-  if (d > 0.5) return 'Toleransi'
-  return 'Sangat Segar'
-})
-
 const shellClass = computed(() => props.eggData?.grade === 'REJECT' ? 'fail' : 'ok')
 const shellText = computed(() => props.eggData?.grade === 'REJECT' ? 'Terdeteksi Cacat' : 'Utuh & Bersih')
 
-const formattedHaugh = computed(() => {
-  const raw = String(props.eggData?.internalHaugh || '82').trim()
-  const num = raw.replace(/^[a-zA-Z\s\-:]+/, '').trim() || '82'
-  return `${num} HU`
-})
-
 const sniActions = computed(() => {
   const g = gradeClass.value
-  if (g === 'a') return ['Kemasan Ritel Resmi', 'Simpan ≤ 30°C', 'Konsumsi Langsung', 'Label SNI']
-  if (g === 'b') return ['Industri Pangan', 'Sanitasi Kering', 'Distribusi Cepat', 'Noda ≤ 1/32']
-  return ['Karantina Afkir', 'Tidak Edar', 'Risiko Patogen', 'Pemusnahan']
+  if (g === 'a') return ['Grade A (Mutu I)', 'Kemasan Aman (Pasal 8)', 'Label 9 Item (Pasal 9)', 'Simpan ≤30°C / RH ≤90%']
+  if (g === 'b') return ['Grade B (Mutu II)', 'Sanitasi Kering', 'Noda ≤ 1/32', 'SI Normal 72-76%']
+  return ['Grade C (Reject)', 'Mutu III SNI / Afkir', 'Risiko Patogen', 'Pisahkan dari Grade A/B']
 })
 
 // Gemini AI Recommendation
@@ -284,15 +251,14 @@ async function fetchGeminiRecommendation() {
   try {
     // Build prompt based on egg metrics
     const prompt = `Sebagai ahli keamanan pangan SNI 3926:2023, analisis telur dengan data berikut:
-- ID: ${props.eggData.eggId || '#EGG-XXXX'}
-- Grade: ${props.eggData.grade || 'GRADE A'}
-- Shape Index: ${props.eggData.shapeIndex || 74.05}%
-- Kantung Udara: ${props.eggData.airDepthCm || 0.32} cm
-- Integritas Cangkang: ${props.eggData.shellIntegrity || 'Bersih'}
-- Deteksi Cacat: ${props.eggData.yoloDefectClass || 'Tidak Ada'}
-- Confidence Score: ${props.eggData.confidence || 98.4}%
+- ID: ${props.eggData.eggId || '-'}
+- Grade: ${props.eggData.grade || '-'}
+- Shape Index: ${props.eggData.shapeIndex ?? '-'}%
+- Integritas Cangkang: ${props.eggData.shellIntegrity || '-'}
+- Deteksi Cacat: ${props.eggData.yoloDefectClass || '-'}
+- Confidence Score: ${props.eggData.confidence ?? '-'}%
 
-Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) analisis kesegaran, (2) instruksi penyimpanan optimal, dan (3) jalur distribusi yang sesuai.`
+Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) kondisi cangkang luar, (2) instruksi penyimpanan optimal, dan (3) jalur distribusi yang sesuai.`
 
     // Replace with your actual Gemini API endpoint
     // Example: https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
@@ -326,14 +292,26 @@ Berikan rekomendasi singkat (maksimal 3 kalimat) mengenai: (1) analisis kesegara
     // Fallback recommendation based on grade
     const g = gradeClass.value
     if (g === 'a') {
-      geminiRecommendation.value = 'Telur berkualitas prima dengan kesegaran optimal. Simpan pada suhu ≤30°C untuk mempertahankan mutu. Cocok untuk kemasan ritel resmi dan konsumsi langsung.'
+      geminiRecommendation.value = 'Telur masuk Grade A (Mutu I SNI 3926:2023) dengan kerabang utuh bersih dan Shape Index Normal (72–76%). Simpan pada suhu ruang maks 30°C dan kelembaban maks 90% (Pasal 10), lalu kemas berlabel lengkap (Pasal 8–9).'
     } else if (g === 'b') {
-      geminiRecommendation.value = 'Telur masih layak konsumsi dengan catatan toleransi minor. Prioritaskan sanitasi kering dan distribusi cepat. Sesuai untuk industri pangan olahan.'
+      geminiRecommendation.value = 'Telur masuk Grade B (Mutu II SNI 3926:2023) dengan kerabang utuh, bentuk Normal (72–76%), dan sedikit noda maks 1/32 tanpa kotoran. Lakukan sanitasi kering dan simpan pada suhu ruang maks 30°C.'
     } else {
-      geminiRecommendation.value = 'Telur tidak memenuhi standar SNI. Karantina segera dan tidak boleh diedarkan untuk konsumsi. Risiko kontaminasi patogen tinggi.'
+      geminiRecommendation.value = 'Telur masuk Grade C (Reject) karena kerabang retak, noda melebihi batas Mutu II, atau bentuk abnormal (Mutu III SNI). Pisahkan dari jalur konsumsi utama karena risiko cemaran Salmonella spp.'
     }
   } finally {
     isLoadingGemini.value = false
+  }
+}
+
+// Helper posisi bounding box pada kanvas 640x640
+const getBboxStyle = (bbox) => {
+  if (!bbox || bbox.length < 4) return {}
+  const [x1, y1, x2, y2] = bbox
+  return {
+    left: `${(x1 / 640) * 100}%`,
+    top: `${(y1 / 640) * 100}%`,
+    width: `${Math.max(2, ((x2 - x1) / 640) * 100)}%`,
+    height: `${Math.max(2, ((y2 - y1) / 640) * 100)}%`
   }
 }
 
@@ -508,52 +486,7 @@ watch(() => props.eggData?.eggId, (newVal) => {
   position: relative;
 }
 
-.egg-sim.candling {
-  background: radial-gradient(ellipse, rgba(251, 191, 36, 0.3) 0%, rgba(245, 158, 11, 0.2) 50%, rgba(30, 41, 59, 0.8) 100%);
-}
 
-.candling-glow {
-  position: absolute;
-  inset: 10%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.4) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: glow 2s infinite;
-}
-
-@keyframes glow {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-.air-chamber {
-  position: absolute;
-  top: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 30px;
-  background: rgba(100, 116, 139, 0.3);
-  border-radius: 50%;
-  border: 1px dashed rgba(148, 163, 184, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #cbd5e1;
-}
-
-.yolk {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 60px;
-  height: 60px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.6) 0%, rgba(245, 158, 11, 0.4) 100%);
-  border-radius: 50%;
-  border: 2px solid rgba(251, 191, 36, 0.3);
-}
 
 .crack {
   position: absolute;
@@ -621,6 +554,69 @@ watch(() => props.eggData?.eggId, (newVal) => {
   transform: translate(-50%, -50%);
   width: 24px;
   height: 24px;
+}
+
+.prep-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.prep-canvas-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.det-bbox {
+  position: absolute;
+  border: 2px solid #10b981;
+  border-radius: 4px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.det-bbox.det-cracked {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.det-bbox.det-dirt {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.det-bbox.det-good {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.det-label {
+  position: absolute;
+  top: -18px;
+  left: -2px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #fff;
+  background: #10b981;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.det-cracked .det-label {
+  background: #ef4444;
+}
+
+.det-dirt .det-label {
+  background: #f59e0b;
 }
 
 .crosshair::before,
@@ -1016,12 +1012,7 @@ watch(() => props.eggData?.eggId, (newVal) => {
   border-color: rgba(239, 68, 68, 0.3);
 }
 
-.badges .haugh {
-  background: rgba(100, 116, 139, 0.1);
-  color: #cbd5e1;
-  border-color: rgba(148, 163, 184, 0.3);
-  font-family: var(--font-mono);
-}
+
 
 /* SNI */
 .sni {

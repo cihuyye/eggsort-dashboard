@@ -20,9 +20,9 @@
       <div class="kpi-footer">
         <span class="trend-badge positive">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="18 15 12 9 6 15" />
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
-          +12.4%
+          {{ totalScanned > 0 ? 'Data Ril' : 'Siaga' }}
         </span>
         <span class="kpi-subtext">{{ speedPerMin }} Butir / Menit</span>
       </div>
@@ -46,7 +46,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Solenoid 1 (Ritel Segar)</span>
+        <span class="kpi-subtext">Gate 1 (Grade A / Ritel Segar)</span>
         <span class="status-tag tag-success">Mutu I SNI</span>
       </div>
     </div>
@@ -69,7 +69,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Solenoid 2 (Industri Pangan)</span>
+        <span class="kpi-subtext">Gate 2 (Grade B / Komersial)</span>
         <span class="status-tag tag-blue">Mutu II SNI</span>
       </div>
     </div>
@@ -77,7 +77,7 @@
     <!-- Card 4: Reject / Cacat -->
     <div class="kpi-card reject-card">
       <div class="kpi-header">
-        <span class="kpi-label">REJECT / CACAT</span>
+        <span class="kpi-label">GRADE C (REJECT)</span>
         <div class="kpi-icon-circle reject-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10" />
@@ -93,7 +93,7 @@
         </div>
       </div>
       <div class="kpi-footer">
-        <span class="kpi-subtext">Pneumatik (Karantina Afkir)</span>
+        <span class="kpi-subtext">Gate 3 / Reject (Mutu III &amp; Afkir)</span>
         <span class="status-tag tag-red">Kapasitas: {{ rejectCapacity }}%</span>
       </div>
     </div>
@@ -104,15 +104,15 @@
 import { computed } from 'vue'
 
 const props = defineProps({
-  totalScanned: { type: Number, default: 1428 },
-  gradeACount: { type: Number, default: 1085 },
-  gradeBCount: { type: Number, default: 247 },
-  rejectCount: { type: Number, default: 96 },
-  gradeAPercent: { type: String, default: '76.0' },
-  gradeBPercent: { type: String, default: '17.3' },
-  rejectPercent: { type: String, default: '6.7' },
-  speedPerMin: { type: Number, default: 45 },
-  rejectCapacity: { type: Number, default: 12 }
+  totalScanned: { type: Number, default: 0 },
+  gradeACount: { type: Number, default: 0 },
+  gradeBCount: { type: Number, default: 0 },
+  rejectCount: { type: Number, default: 0 },
+  gradeAPercent: { type: String, default: '0.0' },
+  gradeBPercent: { type: String, default: '0.0' },
+  rejectPercent: { type: String, default: '0.0' },
+  speedPerMin: { type: Number, default: 0 },
+  rejectCapacity: { type: Number, default: 0 }
 })
 
 const formattedTotal = computed(() => Number(props.totalScanned).toLocaleString())
