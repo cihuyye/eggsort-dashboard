@@ -3,20 +3,17 @@
     <!-- Header Simulator -->
     <div class="sim-header">
       <div class="sim-header-info">
-        <div class="sim-title-row">
-          <span class="sim-badge">EGG VISION SIMULATOR</span>
-          <h2 class="sim-title">Kontrol Simulator Inspeksi Cangkang & Grading Telur</h2>
-        </div>
+        <h1 class="sim-title">Kontrol Simulator &amp; Kalibrasi</h1>
         <p class="sim-sub">
-          Simulasi YOLOv8-seg (Segmentasi Cacat Cangkang) + OpenCV (Geometri & Bobot) + Google Gemini (Auditor Mutu SNI 3926:2023)
+          Pengujian citra cangkang YOLOv8-seg, pengukuran geometri OpenCV, dan verifikasi mutu SNI 3926:2023.
         </p>
       </div>
 
       <!-- Flask API Connection Status -->
       <div class="api-bar">
-        <div class="api-status-tag" :class="{ online: apiOnline }">
+        <div class="api-status-pill" :class="{ online: apiOnline }">
           <span class="pulse-dot"></span>
-          <span>{{ apiOnline ? 'Flask API Online (:8000)' : 'Flask API Offline (:8000)' }}</span>
+          <span>{{ apiOnline ? 'Flask API Online' : 'Flask API Offline' }}</span>
         </div>
         <input
           type="text"
@@ -35,13 +32,13 @@
       <div class="sim-card upload-section">
         <div class="card-head">
           <div class="head-left">
-            <svg class="head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
               <circle cx="12" cy="13" r="4" />
             </svg>
-            <span class="head-title">Unggah Citra Cangkang Telur</span>
+            <h2 class="head-title">Unggah Citra Cangkang Telur</h2>
           </div>
-          <span class="file-count-badge">{{ selectedFiles.length }} Citra Dipilih</span>
+          <span class="file-count-badge">{{ selectedFiles.length }} Citra</span>
         </div>
 
         <!-- Drop Zone -->
@@ -62,22 +59,21 @@
             @change="handleFileInputChange"
           />
           <div class="drop-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
-          <div class="drop-prompt">Klik atau Tarik Foto Telur ke Sini</div>
+          <div class="drop-prompt">Pilih atau tarik foto telur ke area ini</div>
           <div class="drop-hint">
-            <strong>Unggah Citra Telur untuk Inspeksi:</strong><br />
-            Pilih 1 foto atau beberapa citra telur untuk diinspeksi kondisi cangkang dan geometrinya.
+            Unggah satu atau beberapa sudut citra telur (JPG/PNG) untuk diinspeksi kondisi kerabang dan geometrinya.
           </div>
         </div>
 
         <!-- Pratinjau Citra Telur -->
         <div class="angles-preview-header">
-          <span class="angles-label">Pratinjau Citra Cangkang Telur:</span>
+          <span class="angles-label">Pratinjau Citra Terpilih</span>
           <button v-if="selectedFiles.length > 0" class="clear-btn" @click="resetAll">
             Hapus Semua
           </button>
@@ -85,7 +81,7 @@
 
         <div class="angles-grid">
           <div v-if="selectedFiles.length === 0" class="angles-empty">
-            Belum ada foto telur diunggah.<br />Pilih 1 atau beberapa foto untuk memulai simulasi.
+            Belum ada citra telur yang diunggah. Pilih satu atau beberapa file gambar untuk memulai simulasi.
           </div>
 
           <div
@@ -117,7 +113,10 @@
             @click="runPrediction"
           >
             <span v-if="isAnalyzing" class="btn-spinner"></span>
-            <span>{{ isAnalyzing ? 'Menganalisis via Flask...' : '⚡ Analisis & Tentukan Grade' }}</span>
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>{{ isAnalyzing ? 'Menganalisis via Flask...' : 'Analisis & Tentukan Grade' }}</span>
           </button>
           <button class="action-btn btn-reset" @click="resetAll">
             Reset
@@ -127,14 +126,21 @@
 
       <!-- Kolom Kanan: Hasil Inspeksi & LLM Auditor Mutu -->
       <div class="results-section">
-        <!-- Hero Final Grade Card -->
+        <!-- Verdict Grade Panel -->
         <div class="hero-grade-card" :class="heroGradeClass">
           <div class="hero-info">
-            <div class="action-pill">
-              {{ finalDecision.hardware_sorting_action ? `🎯 ${finalDecision.hardware_sorting_action}` : '🎯 Menunggu Analisis Telur' }}
+            <div class="action-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 16 16 12 12 8" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+              <span class="action-pill">
+                {{ finalDecision.hardware_sorting_action || 'Menunggu Analisis Telur' }}
+              </span>
             </div>
             <div class="hero-reason">
-              {{ finalDecision.reason || 'Silakan masukkan foto cangkang telur pada panel di samping lalu tekan tombol analisis.' }}
+              {{ finalDecision.reason || 'Unggah foto cangkang telur pada panel kiri lalu jalankan analisis.' }}
             </div>
             <div class="hero-subtext">
               {{ finalDecision.standard_reference || 'Acuan: SNI 3926:2023 (Tabel 1: Kerabang & Bentuk)' }}
@@ -145,60 +151,67 @@
           </div>
         </div>
 
-        <!-- Dual Inspection Grid (YOLOv8-seg + OpenCV Geometry) -->
-        <div class="inspection-cards-grid">
+        <!-- Unified Dual Inspection Panel (YOLOv8-seg + OpenCV Geometry) -->
+        <div class="inspection-panel">
           <!-- Modul 1: YOLOv8-seg Evaluasi Cangkang -->
-          <div class="sub-card">
-            <div class="sub-card-header">
-              <span class="mod-icon">🔍</span>
+          <div class="inspect-col">
+            <div class="inspect-col-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="col-icon">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <span class="mod-title">YOLOv8-seg Evaluasi Cangkang</span>
             </div>
             <div class="stat-list">
               <div class="stat-row">
-                <span class="s-label">Total Citra Diperiksa</span>
-                <span class="s-val">{{ inspectionSummary.totalAngles || selectedFiles.length || '-' }}</span>
+                <span class="s-label">Total citra diperiksa</span>
+                <span class="s-val mono">{{ inspectionSummary.totalAngles || selectedFiles.length || '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Kesimpulan Inspeksi</span>
+                <span class="s-label">Kesimpulan inspeksi</span>
                 <span class="s-val">
                   <span v-if="inspectionSummary.dominantDefect" class="defect-pill" :class="inspectionSummary.dominantDefect">
                     {{ inspectionSummary.dominantDefect.toUpperCase() }}
                   </span>
-                  <span v-else>-</span>
+                  <span v-else class="mono">-</span>
                 </span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Keyakinan (Confidence)</span>
-                <span class="s-val">{{ inspectionSummary.confidence ? `${(inspectionSummary.confidence * 100).toFixed(1)}%` : '-' }}</span>
+                <span class="s-label">Confidence</span>
+                <span class="s-val mono">{{ inspectionSummary.confidence ? `${(inspectionSummary.confidence * 100).toFixed(1)}%` : '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Catatan Cacat</span>
+                <span class="s-label">Catatan cacat</span>
                 <span class="s-val s-notes">{{ inspectionSummary.notes || '-' }}</span>
               </div>
             </div>
           </div>
 
           <!-- Modul 2: OpenCV Geometri & Fisik -->
-          <div class="sub-card">
-            <div class="sub-card-header">
-              <span class="mod-icon">📐</span>
-              <span class="mod-title">OpenCV Geometri & Fisik</span>
+          <div class="inspect-col">
+            <div class="inspect-col-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="col-icon">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+              <span class="mod-title">OpenCV Geometri &amp; Fisik</span>
             </div>
             <div class="stat-list">
               <div class="stat-row">
-                <span class="s-label">Dimensi (Panjang x Lebar)</span>
-                <span class="s-val">{{ geometry.length_mm ? `${geometry.length_mm} x ${geometry.width_mm} mm` : '-' }}</span>
+                <span class="s-label">Dimensi (L × W)</span>
+                <span class="s-val mono">{{ geometry.length_mm ? `${geometry.length_mm} × ${geometry.width_mm} mm` : '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Indeks Bentuk (ESI)</span>
-                <span class="s-val">{{ geometry.esi_percentage ? `${geometry.esi_percentage}% (${geometry.shape_status})` : '-' }}</span>
+                <span class="s-label">Indeks bentuk (ESI)</span>
+                <span class="s-val mono">{{ geometry.esi_percentage ? `${geometry.esi_percentage}% (${geometry.shape_status})` : '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Estimasi Bobot</span>
-                <span class="s-val">{{ geometry.estimated_weight_gram ? `~${geometry.estimated_weight_gram} gram` : '-' }}</span>
+                <span class="s-label">Estimasi bobot</span>
+                <span class="s-val mono">{{ geometry.estimated_weight_gram ? `~${geometry.estimated_weight_gram} g` : '-' }}</span>
               </div>
               <div class="stat-row">
-                <span class="s-label">Kategori Ukuran SNI</span>
+                <span class="s-label">Kategori ukuran SNI</span>
                 <span class="s-val">{{ geometry.size_category || '-' }}</span>
               </div>
             </div>
@@ -209,17 +222,21 @@
         <div class="llm-card">
           <div class="llm-header">
             <div class="llm-header-left">
-              <div class="gemini-sparkle-icon">
+              <div class="auditor-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
                 </svg>
               </div>
               <div>
                 <div class="llm-title">Auditor Mutu AI (Google Gemini)</div>
-                <div class="llm-model-badge">gemini-3.5-flash // SNI 3926:2023 Expert</div>
+                <div class="llm-meta-row">
+                  <span class="llm-model-tag">gemini-3.5-flash</span>
+                  <span class="llm-std-tag">SNI 3926:2023</span>
+                </div>
               </div>
             </div>
-            <button class="chat-toggle-btn" @click="showChat = !showChat">
+            <button class="chat-toggle-btn" :class="{ active: showChat }" @click="showChat = !showChat">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
@@ -233,7 +250,7 @@
               {{ llmInterpretation }}
             </div>
             <div v-else class="narrative-placeholder">
-              Narasi interpretasi resmi dari Google Gemini akan otomatis tersusun setelah proses analisis cangkang telur selesai.
+              Narasi interpretasi resmi dari Google Gemini akan muncul setelah proses analisis cangkang telur selesai.
             </div>
           </div>
 
@@ -262,19 +279,19 @@
                 class="pill-btn"
                 @click="sendQuickPrompt('Mengapa telur ini masuk grade keputusan tersebut menurut SNI?')"
               >
-                ❓ Mengapa masuk grade ini?
+                Mengapa masuk grade ini?
               </button>
               <button
                 class="pill-btn"
                 @click="sendQuickPrompt('Apakah telur dengan kondisi ini aman untuk konsumsi manusia?')"
               >
-                🛡️ Apakah aman dikonsumsi?
+                Apakah aman dikonsumsi?
               </button>
               <button
                 class="pill-btn"
                 @click="sendQuickPrompt('Jelaskan batas toleransi cacat cangkang pada SNI 3926:2023')"
               >
-                📋 Batas toleransi SNI 3926
+                Batas toleransi SNI 3926
               </button>
             </div>
 
@@ -296,7 +313,10 @@
 
         <!-- Technical JSON Accordion -->
         <details class="json-details">
-          <summary class="json-summary">Lihat Respons Mentah API (JSON Response)</summary>
+          <summary class="json-summary">
+            <span>Respons Mentah API (JSON)</span>
+            <span class="json-endpoint">POST /api/v1/predict</span>
+          </summary>
           <pre class="json-box">{{ rawJson ? JSON.stringify(rawJson, null, 2) : '// Respons POST /api/v1/predict dari Flask akan tampil di sini.' }}</pre>
         </details>
       </div>
@@ -447,7 +467,7 @@ const drawDetections = (idx, file, detections) => {
 
         let color = '#10b981' // green good
         if (cName === 'cracked') color = '#ef4444' // red
-        if (cName === 'dirt') color = '#f59e0b' // amber
+        if (cName === 'dirt') color = '#3b82f6' // blue Grade B
 
         ctx.lineWidth = Math.max(3, Math.round(canvas.width * 0.007))
         ctx.strokeStyle = color
@@ -510,8 +530,8 @@ const runPrediction = async () => {
       if (angleItems.value[idx]) {
         angleItems.value[idx].detectedClass = ang.detected_class
         angleItems.value[idx].confidence = ang.confidence
-        const statusLabel = ang.detected_class === 'not_egg' 
-          ? 'BUKAN TELUR' 
+        const statusLabel = ang.detected_class === 'not_egg'
+          ? 'BUKAN TELUR'
           : `${ang.detected_class.toUpperCase()} (${(ang.confidence * 100).toFixed(0)}%)`
         angleItems.value[idx].statusText = statusLabel
         angleItems.value[idx].detections = ang.detections || []
@@ -632,40 +652,25 @@ const hugeBadgeClass = computed(() => {
   gap: 20px;
 }
 
+/* Page Header */
 .sim-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 18px 24px;
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.sim-badge {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--teal-primary);
-  background-color: rgba(20, 184, 166, 0.12);
-  border: 1px solid rgba(20, 184, 166, 0.3);
-  padding: 3px 8px;
-  border-radius: 6px;
-  display: inline-block;
-  margin-bottom: 4px;
-}
-
 .sim-title {
-  font-size: 1.15rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--text-title);
-  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .sim-sub {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -674,52 +679,66 @@ const hugeBadgeClass = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
-.api-status-tag {
-  display: flex;
+.api-status-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  background-color: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  background-color: var(--grade-c-bg);
+  color: var(--grade-c);
+  border: 1px solid var(--grade-c-border);
 }
 
-.api-status-tag.online {
-  background-color: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  border-color: rgba(16, 185, 129, 0.3);
+.api-status-pill.online {
+  background-color: var(--teal-light);
+  color: var(--teal-primary);
+  border-color: var(--teal-border);
 }
 
 .pulse-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background-color: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  animation: pulse-dot 1.8s infinite ease-in-out;
 }
 
 .api-input {
-  background-color: var(--bg-card-subtle);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.78rem;
-  color: var(--text-main);
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-title);
   outline: none;
-  width: 170px;
+  width: 186px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
+.api-input:focus {
+  border-color: var(--teal-primary);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+}
+
+/* Main Split Grid */
 .sim-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1.35fr;
+  grid-template-columns: 1fr 1.32fr;
   gap: 20px;
+  align-items: start;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .sim-grid {
     grid-template-columns: 1fr;
   }
@@ -728,7 +747,7 @@ const hugeBadgeClass = computed(() => {
 .sim-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 20px;
   box-shadow: var(--shadow-sm);
   display: flex;
@@ -740,6 +759,9 @@ const hugeBadgeClass = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .head-left {
@@ -749,90 +771,115 @@ const hugeBadgeClass = computed(() => {
 }
 
 .head-icon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--teal-primary);
+  flex-shrink: 0;
 }
 
 .head-title {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--text-title);
 }
 
 .file-count-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 9px;
   border-radius: 6px;
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
+/* Drop Zone */
 .drop-zone {
-  border: 2px dashed var(--border-card);
+  border: 1.5px dashed var(--border-card);
   border-radius: 10px;
-  padding: 24px 16px;
+  padding: 26px 18px;
   text-align: center;
   cursor: pointer;
   background-color: var(--bg-card-subtle);
-  transition: all 0.2s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-.drop-zone:hover, .drop-zone.dragover {
+.drop-zone:hover,
+.drop-zone.dragover {
   border-color: var(--teal-primary);
-  background-color: rgba(20, 184, 166, 0.05);
+  background-color: var(--teal-light);
+}
+
+.drop-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--teal-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
 }
 
 .drop-icon svg {
-  width: 32px;
-  height: 32px;
-  color: var(--teal-primary);
-  margin-bottom: 8px;
+  width: 20px;
+  height: 20px;
 }
 
 .drop-prompt {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-title);
 }
 
 .drop-hint {
-  font-size: 0.73rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
-  margin-top: 6px;
-  line-height: 1.4;
+  line-height: 1.5;
+  max-width: 44ch;
 }
 
+/* Preview Grid */
 .angles-preview-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .angles-label {
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-body);
 }
 
 .clear-btn {
   background: none;
   border: none;
-  color: #ef4444;
-  font-size: 0.75rem;
-  font-weight: 600;
+  color: var(--grade-c);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.clear-btn:hover {
+  text-decoration: underline;
 }
 
 .angles-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 10px;
   max-height: 280px;
   overflow-y: auto;
-  padding-right: 4px;
 }
 
 .angles-empty {
@@ -840,9 +887,11 @@ const hugeBadgeClass = computed(() => {
   text-align: center;
   font-size: 0.75rem;
   color: var(--text-muted);
-  padding: 30px 10px;
+  padding: 24px 16px;
   background-color: var(--bg-card-subtle);
-  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  line-height: 1.5;
 }
 
 .angle-card {
@@ -852,31 +901,21 @@ const hugeBadgeClass = computed(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
 }
 
-.angle-card.border-cracked {
-  border-color: #ef4444;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
-}
-
-.angle-card.border-dirt {
-  border-color: #f59e0b;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
-}
-
-.angle-card.border-good {
-  border-color: #10b981;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
-}
+.angle-card.border-good    { border-color: var(--grade-a); }
+.angle-card.border-dirt    { border-color: var(--grade-b); }
+.angle-card.border-cracked,
+.angle-card.border-not-egg { border-color: var(--grade-c); }
 
 .angle-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px;
+  padding: 5px 8px;
   font-size: 0.65rem;
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .angle-idx {
@@ -885,27 +924,23 @@ const hugeBadgeClass = computed(() => {
 }
 
 .angle-tag {
+  font-family: var(--font-mono);
   font-size: 0.62rem;
-  font-weight: 800;
-  padding: 2px 4px;
+  font-weight: 700;
+  padding: 2px 5px;
   border-radius: 4px;
 }
 
-.tag-idle { background: #6b7280; color: #fff; }
-.tag-good { background: #10b981; color: #fff; }
-.tag-dirt { background: #f59e0b; color: #fff; }
-.tag-cracked { background: #ef4444; color: #fff; }
-.tag-not-egg { background: #d97706; color: #fff; }
-
-.angle-card.border-not-egg {
-  border-color: #d97706;
-  box-shadow: 0 0 10px rgba(217, 119, 6, 0.3);
-}
+.tag-idle    { background-color: var(--bg-card-subtle); color: var(--text-muted); border: 1px solid var(--border-card); }
+.tag-good    { background-color: var(--grade-a-bg); color: var(--grade-a); }
+.tag-dirt    { background-color: var(--grade-b-bg); color: var(--grade-b); }
+.tag-cracked,
+.tag-not-egg { background-color: var(--grade-c-bg); color: var(--grade-c); }
 
 .angle-canvas-wrap {
   width: 100%;
   aspect-ratio: 1;
-  background-color: #000000;
+  background-color: #0b111e;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -917,68 +952,88 @@ const hugeBadgeClass = computed(() => {
   object-fit: contain;
 }
 
+/* Action Buttons */
 .btn-actions {
   display: flex;
   gap: 10px;
-  margin-top: 4px;
+  padding-top: 4px;
 }
 
 .action-btn {
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 0.82rem;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  border: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.btn-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .btn-analyze {
   flex: 1;
   background-color: var(--teal-primary);
+  border: 1px solid var(--teal-primary);
   color: #ffffff;
 }
 
+.btn-analyze:hover:not(:disabled) {
+  background-color: var(--teal-dark);
+  border-color: var(--teal-dark);
+  transform: translateY(-1px);
+}
+
 .btn-analyze:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
 .btn-reset {
-  background-color: var(--bg-card-subtle);
-  color: var(--text-muted);
+  background-color: var(--bg-card);
+  color: var(--text-body);
   border: 1px solid var(--border-card);
+}
+
+.btn-reset:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--text-muted);
+  color: var(--text-title);
 }
 
 .btn-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid #ffffff;
-  border-top-color: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.75s linear infinite;
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* Results Section */
+/* Results Column */
 .results-section {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
+/* Verdict Panel */
 .hero-grade-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 14px;
+  padding: 18px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -987,158 +1042,202 @@ const hugeBadgeClass = computed(() => {
 }
 
 .hero-grade-card.hero-grade-a {
-  border-color: #10b981;
-  background: linear-gradient(135deg, var(--bg-card) 60%, rgba(16, 185, 129, 0.1));
+  background-color: var(--grade-a-bg);
+  border-color: var(--grade-a-border);
 }
 
 .hero-grade-card.hero-grade-b {
-  border-color: #0ea5e9;
-  background: linear-gradient(135deg, var(--bg-card) 60%, rgba(14, 165, 233, 0.1));
+  background-color: var(--grade-b-bg);
+  border-color: var(--grade-b-border);
 }
 
-.hero-grade-card.hero-grade-reject {
-  border-color: #ef4444;
-  background: linear-gradient(135deg, var(--bg-card) 60%, rgba(239, 68, 68, 0.12));
-}
-
+.hero-grade-card.hero-grade-reject,
 .hero-grade-card.hero-grade-not-egg {
-  border-color: #f59e0b;
-  background: linear-gradient(135deg, var(--bg-card) 60%, rgba(245, 158, 11, 0.15));
+  background-color: var(--grade-c-bg);
+  border-color: var(--grade-c-border);
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--teal-primary);
+  margin-bottom: 6px;
+}
+
+.hero-grade-card.hero-grade-b .action-row { color: var(--grade-b); }
+.hero-grade-card.hero-grade-reject .action-row,
+.hero-grade-card.hero-grade-not-egg .action-row { color: var(--grade-c); }
+
+.action-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .action-pill {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--teal-primary);
-  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 .hero-reason {
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-title);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .hero-subtext {
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .hero-badge-huge {
-  font-size: 1.1rem;
-  font-weight: 900;
-  padding: 12px 18px;
-  border-radius: 10px;
-  letter-spacing: 0.05em;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 10px 16px;
+  border-radius: 8px;
+  letter-spacing: -0.01em;
   text-align: center;
   white-space: nowrap;
 }
 
 .badge-a {
-  background-color: rgba(16, 185, 129, 0.2);
-  color: #10b981;
-  border: 2px solid #10b981;
+  background-color: var(--grade-a);
+  color: #ffffff;
 }
 
 .badge-b {
-  background-color: rgba(14, 165, 233, 0.2);
-  color: #0ea5e9;
-  border: 2px solid #0ea5e9;
+  background-color: var(--grade-b);
+  color: #ffffff;
 }
 
-.badge-reject {
-  background-color: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border: 2px solid #ef4444;
-}
-
+.badge-reject,
 .badge-not-egg {
-  background-color: rgba(245, 158, 11, 0.2);
-  color: #f59e0b;
-  border: 2px solid #f59e0b;
+  background-color: var(--grade-c);
+  color: #ffffff;
 }
 
-/* Dual Inspection Cards */
-.inspection-cards-grid {
+/* Unified Dual Inspection Panel */
+.inspection-panel {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  overflow: hidden;
 }
 
-@media (max-width: 640px) {
-  .inspection-cards-grid {
+@media (max-width: 700px) {
+  .inspection-panel {
     grid-template-columns: 1fr;
   }
 }
 
-.sub-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-card);
-  border-radius: 10px;
-  padding: 16px;
+.inspect-col {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.sub-card-header {
+.inspect-col:first-child {
+  border-right: 1px solid var(--border-card);
+}
+
+@media (max-width: 700px) {
+  .inspect-col:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--border-card);
+  }
+}
+
+.inspect-col-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.82rem;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.col-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--teal-primary);
+  flex-shrink: 0;
+}
+
+.mod-title {
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-title);
-  border-bottom: 1px solid var(--border-card);
-  padding-bottom: 10px;
-  margin-bottom: 12px;
 }
 
 .stat-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .stat-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  font-size: 0.75rem;
-  gap: 8px;
+  align-items: baseline;
+  font-size: 0.76rem;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.stat-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .s-label {
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .s-val {
-  font-weight: 700;
-  color: var(--text-main);
+  font-weight: 600;
+  color: var(--text-title);
   text-align: right;
 }
 
+.s-val.mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .s-notes {
-  font-size: 0.7rem;
-  max-width: 170px;
-  line-height: 1.3;
+  font-size: 0.72rem;
+  max-width: 210px;
+  line-height: 1.4;
 }
 
 .defect-pill {
-  font-size: 0.65rem;
-  font-weight: 800;
-  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
   border-radius: 4px;
 }
 
-.defect-pill.good { background-color: rgba(16, 185, 129, 0.2); color: #10b981; }
-.defect-pill.dirt { background-color: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-.defect-pill.cracked { background-color: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.defect-pill.good    { background-color: var(--grade-a-bg); color: var(--grade-a); border: 1px solid var(--grade-a-border); }
+.defect-pill.dirt    { background-color: var(--grade-b-bg); color: var(--grade-b); border: 1px solid var(--grade-b-border); }
+.defect-pill.cracked { background-color: var(--grade-c-bg); color: var(--grade-c); border: 1px solid var(--grade-c-border); }
 
-/* LLM Card */
+/* LLM Auditor Panel */
 .llm-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 18px;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1148,6 +1247,8 @@ const hugeBadgeClass = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .llm-header-left {
@@ -1156,51 +1257,71 @@ const hugeBadgeClass = computed(() => {
   gap: 10px;
 }
 
-.gemini-sparkle-icon {
-  width: 28px;
-  height: 28px;
-  background: linear-gradient(135deg, #3b82f6, #ec4899);
-  color: #fff;
+.auditor-icon-box {
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
+  background-color: var(--teal-light);
+  border: 1px solid var(--teal-border);
+  color: var(--teal-primary);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.gemini-sparkle-icon svg {
+.auditor-icon-box svg {
   width: 16px;
   height: 16px;
 }
 
 .llm-title {
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--text-title);
 }
 
-.llm-model-badge {
-  font-size: 0.68rem;
-  color: var(--teal-primary);
+.llm-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.llm-model-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   font-weight: 600;
+  color: var(--teal-primary);
+}
+
+.llm-std-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
 }
 
 .chat-toggle-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.72rem;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
   font-weight: 700;
-  color: var(--text-title);
+  color: var(--text-body);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.chat-toggle-btn:hover {
-  border-color: var(--teal-primary);
+.chat-toggle-btn:hover,
+.chat-toggle-btn.active {
+  background-color: var(--teal-light);
+  border-color: var(--teal-border);
+  color: var(--teal-primary);
 }
 
 .chat-toggle-btn svg {
@@ -1211,25 +1332,24 @@ const hugeBadgeClass = computed(() => {
 .llm-narrative-box {
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
-  border-radius: 8px;
-  padding: 14px;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--text-main);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-body);
 }
 
 .narrative-placeholder {
   color: var(--text-muted);
-  font-style: italic;
 }
 
-/* LLM Chat Panel */
+/* LLM Inline Chat */
 .llm-chat-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-top: 1px solid var(--border-card);
-  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
 }
 
 .chat-history {
@@ -1243,30 +1363,30 @@ const hugeBadgeClass = computed(() => {
 
 .chat-bubble {
   padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 0.76rem;
-  line-height: 1.4;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.5;
   max-width: 85%;
 }
 
 .chat-bubble.user {
   align-self: flex-end;
-  background-color: var(--teal-primary);
-  color: #ffffff;
+  background-color: #0f1c2e;
+  color: #f8fafc;
 }
 
 .chat-bubble.assistant {
   align-self: flex-start;
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
-  color: var(--text-main);
+  color: var(--text-body);
 }
 
 .bubble-sender {
-  font-size: 0.65rem;
-  font-weight: 800;
-  margin-bottom: 2px;
-  opacity: 0.8;
+  font-size: 0.66rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+  opacity: 0.75;
 }
 
 .prompt-pills {
@@ -1276,19 +1396,22 @@ const hugeBadgeClass = computed(() => {
 }
 
 .pill-btn {
-  background-color: var(--bg-card-subtle);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 0.68rem;
-  color: var(--text-muted);
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-body);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
 }
 
 .pill-btn:hover {
-  border-color: var(--teal-primary);
-  color: var(--text-title);
+  border-color: var(--teal-border);
+  background-color: var(--teal-light);
+  color: var(--teal-primary);
 }
 
 .chat-input-row {
@@ -1300,26 +1423,40 @@ const hugeBadgeClass = computed(() => {
   flex: 1;
   background-color: var(--bg-card-subtle);
   border: 1px solid var(--border-card);
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 8px 12px;
-  font-size: 0.78rem;
-  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-title);
   outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.chat-input:focus {
+  border-color: var(--teal-primary);
+  background-color: var(--bg-card);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
 }
 
 .chat-send-btn {
   background-color: var(--teal-primary);
-  color: #fff;
-  border: none;
+  color: #ffffff;
+  border: 1px solid var(--teal-primary);
   padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.75rem;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+  background-color: var(--teal-dark);
 }
 
 .chat-send-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
@@ -1328,7 +1465,7 @@ const hugeBadgeClass = computed(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--text-muted);
+  background-color: var(--teal-primary);
   margin-right: 4px;
   animation: blink 1.2s infinite;
 }
@@ -1341,31 +1478,47 @@ const hugeBadgeClass = computed(() => {
   50% { opacity: 1; }
 }
 
-/* JSON Details */
+/* JSON Accordion */
 .json-details {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 10px;
+  padding: 12px 16px;
 }
 
 .json-summary {
-  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--text-muted);
+  color: var(--text-body);
   cursor: pointer;
+  list-style: none;
+}
+
+.json-summary::-webkit-details-marker {
+  display: none;
+}
+
+.json-endpoint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .json-box {
   background-color: var(--bg-card-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  padding: 10px;
-  margin-top: 8px;
-  font-family: monospace;
+  padding: 12px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--text-main);
-  max-height: 200px;
+  color: var(--text-body);
+  max-height: 220px;
   overflow-y: auto;
+  line-height: 1.5;
 }
 </style>
-

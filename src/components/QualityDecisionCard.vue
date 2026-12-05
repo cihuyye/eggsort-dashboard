@@ -3,28 +3,23 @@
     <!-- Header -->
     <div class="card-header">
       <div class="title-with-icon">
-        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-          <polyline points="10 9 9 9 8 9" />
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <polyline points="9 12 11 14 15 10" />
         </svg>
-        <span class="card-title">Keputusan Mutu (YOLOv8-seg Engine)</span>
+        <h3 class="card-title">Keputusan Mutu (YOLOv8-seg)</h3>
       </div>
       <button class="btn-popup-head" :disabled="!currentEgg" @click="$emit('open-detail')" title="Buka Pop-up Detail">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          <line x1="11" y1="8" x2="11" y2="14" />
-          <line x1="8" y1="11" x2="14" y2="11" />
         </svg>
-        <span>Detail Pop-up</span>
+        <span>Detail Inspeksi</span>
       </button>
     </div>
 
     <template v-if="currentEgg">
-      <!-- Grade Hero Card (Clickable to open pop-up) -->
+      <!-- Grade Verdict Panel (Clickable to open pop-up) -->
       <div
         class="hero-decision-box"
         :class="currentEgg.grade.toLowerCase().replace(' ', '-')"
@@ -32,7 +27,6 @@
         title="Klik untuk membuka pop-up detail"
       >
         <div class="decision-left">
-          <div class="classification-meta">KLASIFIKASI TELUR TERPINDAI</div>
           <div class="grade-big-name">{{ currentEgg.grade }}</div>
           <div class="grade-status-pill">
             <span class="pill-dot"></span>
@@ -44,13 +38,13 @@
           <div class="score-meta">Confidence Score</div>
           <div class="score-value">{{ currentEgg.confidence }}%</div>
           <div class="yolo-prob-row">
-            <span>YOLOv8-seg Probability:</span>
+            <span>Probabilitas</span>
             <strong>{{ currentEgg.yoloProbability }}</strong>
           </div>
         </div>
       </div>
 
-      <!-- Routing Actuator Section -->
+      <!-- Routing Actuator Row -->
       <div class="routing-actuator-box">
         <div class="actuator-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -68,13 +62,13 @@
           <div class="actuator-detail">{{ currentEgg.actuator }}</div>
         </div>
         <div class="trig-time-badge">
-          Trig: {{ currentEgg.triggerTime }}
+          {{ currentEgg.triggerTime }}
         </div>
       </div>
 
       <!-- Algorithm Decision Criteria Checklist -->
       <div class="algorithm-reasons-box">
-        <div class="reasons-header">ALASAN KEPUTUSAN ALGORITMA:</div>
+        <div class="reasons-header">Kriteria Keputusan Algoritma</div>
         <div class="criteria-list">
           <div
             v-for="(crit, index) in currentEgg.criteria"
@@ -82,19 +76,17 @@
             class="criteria-item"
             :class="{ passed: crit.passed, failed: !crit.passed }"
           >
-            <div class="crit-icon-box">
-              <!-- Check Icon for Passed -->
-              <svg v-if="crit.passed" class="crit-icon check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <div class="crit-icon-box" :class="crit.passed ? 'icon-pass' : 'icon-fail'">
+              <svg v-if="crit.passed" class="crit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
-              <!-- Cross / Exclamation for Failed -->
-              <svg v-else class="crit-icon cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <svg v-else class="crit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </div>
             <div class="crit-content">
-              <span class="crit-title">{{ crit.title }}:</span>
+              <span class="crit-title">{{ crit.title }}</span>
               <span class="crit-desc">{{ crit.desc }}</span>
             </div>
           </div>
@@ -104,13 +96,24 @@
 
     <!-- Empty / Not-Egg State -->
     <div v-else class="empty-decision-box" :class="{ 'is-not-egg': scanStatus === 'not_egg' }">
+      <div class="empty-icon" :class="{ 'empty-icon-reject': scanStatus === 'not_egg' }">
+        <svg v-if="scanStatus === 'not_egg'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2C8 2 4.5 7 4.5 13.5C4.5 18 7.8 22 12 22C16.2 22 19.5 18 19.5 13.5C19.5 7 16 2 12 2Z" />
+          <circle cx="12" cy="13.5" r="3" stroke-dasharray="2 2" />
+        </svg>
+      </div>
       <div class="empty-decision-title">
-        {{ scanStatus === 'not_egg' ? '⚠️ Bukan Objek Telur' : 'Menunggu Pemindaian' }}
+        {{ scanStatus === 'not_egg' ? 'Objek Bukan Telur Valid' : 'Menunggu Hasil Pemindaian' }}
       </div>
       <div class="empty-decision-sub">
         {{ scanStatus === 'not_egg'
           ? 'Objek pada frame tidak terdeteksi sebagai telur ayam valid. Keputusan mutu dan routing dikosongkan.'
-          : 'Belum ada frame kamera yang dipindai atau foto telur yang diunggah.' }}
+          : 'Belum ada frame kamera yang dipindai atau citra telur yang diunggah.' }}
       </div>
     </div>
   </div>
@@ -141,13 +144,15 @@ defineEmits(['open-detail'])
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: all 0.2s ease;
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .title-with-icon {
@@ -157,9 +162,10 @@ defineEmits(['open-detail'])
 }
 
 .header-icon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--teal-primary);
+  flex-shrink: 0;
 }
 
 .card-title {
@@ -169,18 +175,19 @@ defineEmits(['open-detail'])
 }
 
 .btn-popup-head {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   background-color: var(--teal-light);
   border: 1px solid var(--teal-border);
   color: var(--teal-primary);
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 6px;
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
 .btn-popup-head svg {
@@ -188,56 +195,47 @@ defineEmits(['open-detail'])
   height: 13px;
 }
 
-.btn-popup-head:hover {
+.btn-popup-head:hover:not(:disabled) {
   background-color: var(--teal-primary);
+  border-color: var(--teal-primary);
   color: #ffffff;
-  transform: translateY(-1px);
 }
 
-.realtime-badge {
-  font-size: 0.65rem;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  background-color: var(--bg-card-subtle);
-  border: 1px solid var(--border-card);
-  color: var(--text-muted);
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.04em;
+.btn-popup-head:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-/* Hero Decision Banner */
+/* Verdict Banner */
 .hero-decision-box {
-  border-radius: 12px;
-  padding: 16px 20px;
+  border-radius: 10px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid transparent;
-  transition: all 0.3s ease;
+  gap: 16px;
+  border: 1px solid var(--border-card);
+  cursor: pointer;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hero-decision-box:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .hero-decision-box.grade-a {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.16) 100%);
+  background-color: var(--grade-a-bg);
   border-color: var(--grade-a-border);
 }
 
 .hero-decision-box.grade-b {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.16) 100%);
+  background-color: var(--grade-b-bg);
   border-color: var(--grade-b-border);
 }
 
 .hero-decision-box.reject {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.16) 100%);
+  background-color: var(--grade-c-bg);
   border-color: var(--grade-c-border);
-}
-
-.classification-meta {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  margin-bottom: 2px;
 }
 
 .grade-big-name {
@@ -247,41 +245,25 @@ defineEmits(['open-detail'])
   letter-spacing: -0.02em;
 }
 
-.hero-decision-box.grade-a .grade-big-name {
-  color: var(--grade-a);
-}
-
-.hero-decision-box.grade-b .grade-big-name {
-  color: var(--grade-b);
-}
-
-.hero-decision-box.reject .grade-big-name {
-  color: var(--grade-c);
-}
+.hero-decision-box.grade-a .grade-big-name { color: var(--grade-a); }
+.hero-decision-box.grade-b .grade-big-name { color: var(--grade-b); }
+.hero-decision-box.reject .grade-big-name  { color: var(--grade-c); }
 
 .grade-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 9999px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  margin-top: 6px;
+  margin-top: 8px;
   color: #ffffff;
 }
 
-.hero-decision-box.grade-a .grade-status-pill {
-  background-color: var(--teal-primary);
-}
-
-.hero-decision-box.grade-b .grade-status-pill {
-  background-color: var(--grade-b);
-}
-
-.hero-decision-box.reject .grade-status-pill {
-  background-color: var(--grade-c);
-}
+.hero-decision-box.grade-a .grade-status-pill { background-color: var(--teal-primary); }
+.hero-decision-box.grade-b .grade-status-pill { background-color: var(--grade-b); }
+.hero-decision-box.reject .grade-status-pill  { background-color: var(--grade-c); }
 
 .pill-dot {
   width: 5px;
@@ -292,10 +274,11 @@ defineEmits(['open-detail'])
 
 .decision-right {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .score-meta {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -305,7 +288,8 @@ defineEmits(['open-detail'])
   font-weight: 800;
   color: var(--text-title);
   font-family: var(--font-mono);
-  line-height: 1.2;
+  line-height: 1.15;
+  margin-top: 2px;
 }
 
 .yolo-prob-row {
@@ -313,11 +297,13 @@ defineEmits(['open-detail'])
   color: var(--text-muted);
   font-family: var(--font-mono);
   margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .yolo-prob-row strong {
-  color: var(--teal-primary);
-  margin-left: 4px;
+  color: var(--text-title);
 }
 
 /* Actuator Routing */
@@ -344,100 +330,106 @@ defineEmits(['open-detail'])
 }
 
 .actuator-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .actuator-text-box {
   flex: 1;
+  min-width: 0;
 }
 
 .actuator-label {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--text-title);
 }
 
 .actuator-detail {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
+  margin-top: 1px;
 }
 
 .trig-time-badge {
   font-size: 0.68rem;
   font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-body);
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
   padding: 3px 8px;
   border-radius: 6px;
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Algorithm Criteria Checklist */
+/* Algorithm Criteria Checklist (Flat Hairline List) */
 .algorithm-reasons-box {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .reasons-header {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
   color: var(--text-muted);
 }
 
 .criteria-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--bg-card-subtle);
 }
 
 .criteria-item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  border: 1px solid transparent;
-  transition: all 0.2s ease;
+  padding: 10px 14px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.criteria-item.passed {
-  background-color: var(--grade-a-bg);
-  border-color: var(--grade-a-border);
-}
-
-.criteria-item.failed {
-  background-color: var(--grade-c-bg);
-  border-color: var(--grade-c-border);
+.criteria-item:last-child {
+  border-bottom: none;
 }
 
 .crit-icon-box {
-  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.crit-icon-box.icon-pass {
+  background-color: var(--grade-a-bg);
+  color: var(--grade-a);
+  border: 1px solid var(--grade-a-border);
+}
+
+.crit-icon-box.icon-fail {
+  background-color: var(--grade-c-bg);
+  color: var(--grade-c);
+  border: 1px solid var(--grade-c-border);
 }
 
 .crit-icon {
-  width: 14px;
-  height: 14px;
-}
-
-.crit-icon.check {
-  color: var(--grade-a);
-}
-
-.crit-icon.cross {
-  color: var(--grade-c);
+  width: 11px;
+  height: 11px;
 }
 
 .crit-content {
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 
 .crit-title {
@@ -450,37 +442,61 @@ defineEmits(['open-detail'])
   font-size: 0.72rem;
 }
 
+/* Empty / Not-Egg State */
 .empty-decision-box {
   background-color: var(--bg-card-subtle);
   border: 1px dashed var(--border-card);
-  border-radius: 12px;
-  padding: 28px 20px;
+  border-radius: 10px;
+  padding: 32px 24px;
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
 }
 
 .empty-decision-box.is-not-egg {
-  border-color: rgba(245, 158, 11, 0.45);
-  background-color: rgba(245, 158, 11, 0.06);
+  border-style: solid;
+  border-color: var(--grade-c-border);
+  background-color: var(--grade-c-bg);
+}
+
+.empty-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.empty-icon.empty-icon-reject {
+  background-color: var(--bg-card);
+  border-color: var(--grade-c-border);
+  color: var(--grade-c);
+}
+
+.empty-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .empty-decision-title {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-title);
 }
 
 .empty-decision-sub {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   line-height: 1.5;
-}
-
-.btn-popup-head:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  max-width: 44ch;
 }
 </style>
-

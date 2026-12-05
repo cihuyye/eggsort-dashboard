@@ -120,6 +120,21 @@ body {
   background: rgba(148, 163, 184, 0.6);
 }
 
+/* Browser Surface Polish */
+::selection {
+  background-color: rgba(5, 150, 105, 0.18);
+  color: var(--text-title);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Animation Utilities */
 @keyframes pulse-dot {
   0%, 100% {
